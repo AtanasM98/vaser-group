@@ -244,7 +244,8 @@ def build_print_html(photos):
             team_html += f'<div class="cap">{e(team["caption"])}</div>'
     add(f'<div class="band"><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>'
         f'<div class="label">ПОРТФОЛИО</div></div>{team_html}'
-        f'<div class="phone">{" &nbsp;·&nbsp; ".join(map(e, MAIN_PHONES + [C["city"]]))}</div>', "p-cover")
+        f'<div class="phone">{icon("phone")}{" &nbsp;·&nbsp; ".join(map(e, MAIN_PHONES))}'
+        f' &nbsp; &nbsp;{icon("pin")}{e(C["city"])}</div>', "p-cover")
     add(f'<h2>За нас</h2><p class="about">{e(C["about"])}</p>'
         f'<h2>Услуги</h2>{cards_html(C["services"])}'
         f'<h2>Опит и възможности</h2>{facts_html()}{equipment_html()}'
@@ -254,12 +255,9 @@ def build_print_html(photos):
                        for p in work[i:i + 4])
         add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
     main = C["phones"][0]
-    phones = f'<div class="plabel">{e(main["label"])}</div>' + "".join(
-        f'<div class="phone">{e(n)}</div>' for n in main["numbers"])
-    other = [f'{e(g["label"])}: {" · ".join(map(e, g["numbers"]))}' for g in C["phones"][1:]]
-    other += [e(x) for x in (C["email"], C["address"] or C["city"]) if x]
-    if C["facebook"]:
-        other.append(facebook_link())
+    phones = f'<div class="plabel">{icon("phone")}{e(main["label"])}</div>' + "".join(
+        f'<div class="phone"><a href="tel:{tel(n)}">{e(n)}</a></div>' for n in main["numbers"])
+    other = contact_lines()[1:]   # other phone groups, e-mail, address, Facebook — with icons and links
     add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
         f'<div class="rest">' + "".join(f'<div class="small">{x}</div>' for x in other) + '</div>',
         "end center", footer=False)
