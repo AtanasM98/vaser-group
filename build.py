@@ -55,8 +55,8 @@ def load_photos():
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
         meta = C["photos"].get(p.name, {})
-        photos.append(dict(id=p.stem, name=p.name, jpg=buf.getvalue(), native=native,
-                           section=meta.get("section", ""), caption=meta.get("caption", "")))
+        photos.append({"id": p.stem, "name": p.name, "jpg": buf.getvalue(), "native": native,
+                       "section": meta.get("section", ""), "caption": meta.get("caption", "")})
     return photos
 
 
@@ -67,6 +67,11 @@ def data_uri(p):
 # ---------------------------------------------------------------- shared template parts
 def e(s):
     return html.escape(s, quote=True)
+
+
+def div(inner, cls=""):
+    attr = f' class="{cls}"' if cls else ""
+    return f"<div{attr}>{inner}</div>"
 
 
 def page(title, body, body_class="", head=""):
@@ -124,13 +129,11 @@ def contact_lines():
 
 
 def cards_html(items, cls="cards"):
-    return f'<div class="{cls}">' + "".join(
-        f'<div class="card"><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></div>' for x in items) + "</div>"
+    return div("".join(div(f'<h3>{e(x["title"])}</h3><p>{e(x["text"])}</p>', "card") for x in items), cls)
 
 
 def facts_html():
-    return '<div class="facts">' + "".join(
-        f'<div class="fact"><b>{e(x["number"])}</b><span>{e(x["text"])}</span></div>' for x in C["facts"]) + "</div>"
+    return div("".join(div(f'<b>{e(x["number"])}</b><span>{e(x["text"])}</span>', "fact") for x in C["facts"]), "facts")
 
 
 def equipment_html():
@@ -156,14 +159,14 @@ def gallery_html(photos, src):
     figs = "".join(f'<figure><a href="#"><img src="{src(p)}" alt="{e(p["caption"])}" loading="lazy"></a>'
                    f'{caption_html(p)}</figure>' for p in photos)
     # one shared lightbox, so each image is embedded only once
-    return ('<div class="gallery">' + figs + "</div>"
-            '<div class="box" id="lb" onclick="this.style.display=\'none\'"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>'
+    return (div(figs, "gallery")
+            + '<div class="box" id="lb" onclick="this.style.display=\'none\'"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>'
             "<script>document.querySelectorAll('.gallery a').forEach(a=>a.onclick=ev=>{ev.preventDefault();"
             "const i=a.querySelector('img');lbi.src=i.src;lbc.textContent=i.alt;lb.style.display='flex'})</script>")
 
 
 def body_sections(gallery, gallery_title="Изпълнени обекти", extra=""):
-    contact = "".join(f"<div>{x}</div>" for x in contact_lines())
+    contact = "".join(div(x) for x in contact_lines())
     return f"""
 <section id="uslugi"><div class="wrap"><h2>Услуги</h2>{cards_html(C["services"])}</div></section>
 <section id="opit" class="grey"><div class="wrap"><h2>Опит и възможности</h2>{facts_html()}{equipment_html()}</div></section>
@@ -255,8 +258,8 @@ def build_print_html(photos):
                        for p in work[i:i + 4])
         add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
     phones = "".join(
-        f'<div class="pgroup"><div class="plabel">{icon("phone")}{e(g["label"])}</div>'
-        + "".join(f'<div class="phone"><a href="tel:{tel(n)}">{e(n)}</a></div>' for n in g["numbers"]) + "</div>"
+        div(div(icon("phone") + e(g["label"]), "plabel")
+            + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>', "phone") for n in g["numbers"]), "pgroup")
         for g in C["phones"])
     other = contact_lines()[len(C["phones"]):]   # e-mail, address, Facebook — with icons and links
     add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
