@@ -25,6 +25,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PHOTOS = SRC / "photos"
+VIDEOS = SRC / "videos"
 OUT = ROOT / "dist" / "portfolio"
 SITE = ROOT / "dist" / "site"
 C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
@@ -74,11 +75,27 @@ def page(title, body, body_class="", head=""):
             f'<title>{e(title)}</title>{head}<style>{CSS}</style></head><body{cls}>\n{body}\n</body></html>')
 
 
-def contact_html():
-    out = f'<a href="tel:{C["phone_link"]}">{e(C["phone"])}</a>'
+MAIN_PHONES = [p["number"] for p in C["phones"] if not p["label"]]
+
+
+def tel(number):
+    return "+359" + "".join(ch for ch in number if ch.isdigit())[1:]
+
+
+def phone_link(p):
+    label = f' ({e(p["label"])})' if p["label"] else ""
+    return f'<a href="tel:{tel(p["number"])}">{e(p["number"])}</a>{label}'
+
+
+def contact_lines():
+    """Phones, e-mail, address, Facebook — one HTML line each (empty fields are skipped)."""
+    lines = [" · ".join(phone_link(p) for p in C["phones"])]
     if C["email"]:
-        out += f' · <a href="mailto:{e(C["email"])}">{e(C["email"])}</a>'
-    return out + f' · {e(C["city"])}'
+        lines.append(f'<a href="mailto:{e(C["email"])}">{e(C["email"])}</a>')
+    lines.append(e(C["address"] or C["city"]))
+    if C["facebook"]:
+        lines.append(f'<a href="{e(C["facebook"])}">Facebook</a>')
+    return lines
 
 
 def cards_html(items, cls="cards"):
@@ -120,14 +137,22 @@ def gallery_html(photos, src):
             "const i=a.querySelector('img');lbi.src=i.src;lbc.textContent=i.alt;lb.style.display='flex'})</script>")
 
 
-def body_sections(gallery, gallery_title="Изпълнени обекти"):
+def body_sections(gallery, gallery_title="Изпълнени обекти", extra=""):
+    contact = "".join(f"<div>{x}</div>" for x in contact_lines())
     return f"""
 <section id="uslugi"><div class="wrap"><h2>Услуги</h2>{cards_html(C["services"])}</div></section>
 <section id="opit" class="grey"><div class="wrap"><h2>Опит и възможности</h2>{facts_html()}{equipment_html()}</div></section>
 <section id="usloviya"><div class="wrap"><h2>Гъвкави условия</h2>{cards_html(C["models"])}</div></section>
-<section id="obekti" class="grey"><div class="wrap"><h2>{gallery_title}</h2>{gallery}</div></section>
+<section id="obekti" class="grey"><div class="wrap"><h2>{gallery_title}</h2>{gallery}</div></section>{extra}
 <footer id="kontakt"><div class="wrap"><div>{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>
-<div>{contact_html()}</div></div></footer>"""
+{contact}</div></footer>"""
+
+
+def videos_html(videos):
+    figs = "".join(
+        f'<figure><video controls preload="none" playsinline poster="video/{e(v["poster"])}" '
+        f'src="video/{e(v["file"])}"></video><figcaption>{e(v["caption"])}</figcaption></figure>' for v in videos)
+    return f'<section id="video"><div class="wrap"><h2>Видео от обект</h2><div class="videos">{figs}</div></div></section>'
 
 
 def split_team(photos):
@@ -139,7 +164,7 @@ def build_portfolio_html(photos):
     team, work = split_team(photos)
     hero_img = f'<img class="team" src="{data_uri(team)}" alt="Екипът">' if team else ""
     body = f"""<header class="cover"><div class="wrap"><div><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>
-<p>{e(C["about"])}</p><p><b>{contact_html()}</b></p></div>{hero_img}</div></header>
+<p>{e(C["about"])}</p><p><b>{"<br>".join(contact_lines())}</b></p></div>{hero_img}</div></header>
 {body_sections(gallery_html(work, data_uri))}"""
     return page(f'{C["name"]} — портфолио', body)
 
@@ -156,15 +181,22 @@ def build_site(photos, pdf_name):
         f'<p style="margin-top:20px"><a class="link" href="{pdf_name}">Цялото портфолио (PDF) →</a></p>'
     hero_style = (f' style="background-image:linear-gradient(90deg,#0B2E4Af2 40%,#0B2E4A99),url(img/{hero["name"]})"'
                   if hero else "")
+    videos = C["site"].get("videos", [])
+    if videos:
+        (SITE / "video").mkdir(exist_ok=True)
+        for v in videos:
+            for f in (v["file"], v["poster"]):
+                shutil.copy(VIDEOS / f, SITE / "video" / f)
+    video_link = '<a href="#video">Видео</a>' if videos else ""
     desc = e(C["about"])
     head = (f'\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{e(C["name"])}"><meta property="og:description" content="{desc}">\n'
             + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
     body = f"""<nav><div class="wrap"><b>ВАСЕР <span>ГРУП</span></b><div class="links">
-<a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
+<a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><h1>{e(C["tagline"])}</h1><p>{desc}</p>
-<a class="btn" href="tel:{C["phone_link"]}">Обадете се: {e(C["phone"])}</a></div></header>
-{body_sections(gallery, "От нашите обекти")}"""
+<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">Обадете се: {e(MAIN_PHONES[0])}</a></div></header>
+{body_sections(gallery, "От нашите обекти", videos_html(videos) if videos else "")}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
 
@@ -175,8 +207,9 @@ def build_print_html(photos):
 
     def add(inner, cls="", footer=True):
         n = len(pages) + 1
-        foot = (f'<div class="foot"><div><span>{e(C["name"])}</span><span>{e(C["phone"])}</span>'
-                + (f'<span>{e(C["email"])}</span>' if C["email"] else "") + f'</div><div>{n}</div></div>') if footer else ""
+        parts = [C["name"], *MAIN_PHONES] + ([C["email"]] if C["email"] else [])
+        foot = ('<div class="foot"><div>' + "".join(f"<span>{e(x)}</span>" for x in parts)
+                + f'</div><div>{n}</div></div>') if footer else ""
         pages.append(f'<div class="page {cls}">{inner}{foot}</div>')
 
     team_html = ""
@@ -186,7 +219,7 @@ def build_print_html(photos):
             team_html += f'<div class="cap">{e(team["caption"])}</div>'
     add(f'<div class="band"><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>'
         f'<div class="label">ПОРТФОЛИО</div></div>{team_html}'
-        f'<div class="phone">{e(C["phone"])} &nbsp;·&nbsp; {e(C["city"])}</div>', "p-cover")
+        f'<div class="phone">{" &nbsp;·&nbsp; ".join(map(e, MAIN_PHONES + [C["city"]]))}</div>', "p-cover")
     add(f'<h2>За нас</h2><p class="about">{e(C["about"])}</p>'
         f'<h2>Услуги</h2>{cards_html(C["services"])}'
         f'<h2>Опит и възможности</h2>{facts_html()}{equipment_html()}'
@@ -195,9 +228,11 @@ def build_print_html(photos):
         figs = "".join(f'<figure><div class="center">{img_html(p, data_uri(p))}</div>{caption_html(p)}</figure>'
                        for p in work[i:i + 4])
         add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
-    email = f'<div class="small">{e(C["email"])}</div>' if C["email"] else ""
-    add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>'
-        f'<div class="phone">{e(C["phone"])}</div>{email}<div class="small">{e(C["city"])}</div>',
+    phones = "".join(f'<div class="phone">{e(n)}</div>' for n in MAIN_PHONES)
+    other = [f'{e(p["label"]).capitalize()}: {e(p["number"])}' for p in C["phones"] if p["label"]]
+    other += [e(x) for x in (C["email"], C["address"] or C["city"], C["facebook"]) if x]
+    add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
+        f'<div class="rest">' + "".join(f'<div class="small">{x}</div>' for x in other) + '</div>',
         "end center", footer=False)
     return page(f'{C["name"]} — портфолио', "\n".join(pages), "doc")
 

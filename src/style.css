@@ -36,6 +36,9 @@ footer{background:var(--navy);color:#fff;padding:40px 0;text-align:center}
 footer .big{font-size:26px;font-weight:700;margin:8px 0}
 footer a{color:#fff;text-decoration:none}
 .link{color:var(--orange);font-weight:600}
+.videos{display:flex;flex-wrap:wrap;gap:16px}
+.videos video{display:block;height:min(75vh,640px);max-width:100%;background:#000}
+.videos figcaption{padding:10px 0;font-size:14px;color:var(--muted);max-width:360px}
 
 /* HTML portfolio — cover */
 .cover{background:var(--navy);color:#fff;padding:48px 0}
@@ -111,5 +114,6 @@ nav .links a:hover{color:var(--orange)}
 .doc .end .cta{font-size:14pt}
 .doc .end .big{font-size:34pt;font-weight:700;margin:24pt 0 22pt;line-height:1}
 .doc .end .phone{font-size:26pt;font-weight:700;color:var(--orange);line-height:1}
-.doc .end .small{font-size:13pt;margin-top:10pt}
-.doc .end .phone+.small{margin-top:32pt}
+.doc .end .phone+.phone{margin-top:10pt}
+.doc .end .rest{margin-top:30pt}
+.doc .end .small{font-size:13pt;margin-top:8pt}

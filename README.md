@@ -12,6 +12,7 @@ src/
   style.css           един CSS за сайта, HTML портфолиото и PDF
   photos/             снимки, сортирани по номер (0, 1.1, 1.2 … 1.10); 1.x = Обект 1
   photos-original/    неизрязани оригинали (не се ползват при build)
+  videos/             видеа за сайта (уеб версия + poster), не влизат в PDF
 docs/reference/       стари версии и примерни портфолиа
 dist/                 генериран изход (не е в git)
   portfolio/          VASER_GROUP_portfolio.pdf + .html

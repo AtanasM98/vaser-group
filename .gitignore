@@ -1,5 +1,6 @@
 # build output — regenerate with: python build.py
 dist/
+src/videos-original/
 
 # local / temporary
 _to_delete/
