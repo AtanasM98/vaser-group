@@ -1,5 +1,5 @@
 /* One stylesheet for the website, the HTML portfolio and the print view (PDF).
-   build_portfolio.py inlines it into every generated page. */
+   build.py inlines it into every generated page. */
 :root{--navy:#0B2E4A;--orange:#E2641B;--ink:#1C2430;--muted:#5C6773;--light:#F2F4F6}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5}

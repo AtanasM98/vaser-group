@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Generate the VASER GROUP portfolio (HTML + PDF) and the company website.
 
-Input:  content.json   all texts + photo captions (photo without entry → no caption)
-        style.css      one stylesheet for site, HTML portfolio and print view
-        photos/*.jpg   sorted by number: 0, 1.1, 1.2 ... 1.10 ... 2.1
-Output: portfolio/VASER_GROUP_portfolio.html   (one file, images embedded)
-        portfolio/VASER_GROUP_portfolio.pdf    (print view → headless Edge/Chrome)
-        site/index.html + site/img/ + site/VASER_GROUP_portfolio.pdf
+Input:  src/content.json   all texts + photo captions (photo without entry → no caption)
+        src/style.css      one stylesheet for site, HTML portfolio and print view
+        src/photos/*.jpg   sorted by number: 0, 1.1, 1.2 ... 1.10 ... 2.1
+Output: dist/portfolio/VASER_GROUP_portfolio.html   (one file, images embedded)
+        dist/portfolio/VASER_GROUP_portfolio.pdf    (print view → headless Edge/Chrome)
+        dist/site/index.html + img/ + VASER_GROUP_portfolio.pdf   (static site, deploy as is)
 
-Run:    python build_portfolio.py      (needs: pip install pillow; Microsoft Edge or Chrome)
+Run:    python build.py      (needs: pip install -r requirements.txt; Microsoft Edge or Chrome)
 """
 import base64
 import html
@@ -23,11 +23,12 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
-PHOTOS = ROOT / "photos"
-OUT = ROOT / "portfolio"
-SITE = ROOT / "site"
-C = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
-CSS = (ROOT / "style.css").read_text(encoding="utf-8")
+SRC = ROOT / "src"
+PHOTOS = SRC / "photos"
+OUT = ROOT / "dist" / "portfolio"
+SITE = ROOT / "dist" / "site"
+C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
+CSS = (SRC / "style.css").read_text(encoding="utf-8")
 MAX_PX, JPEG_Q = 1100, 74   # keeps the PDF/HTML small enough for e-mail
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -227,8 +228,8 @@ def print_pdf(doc_html, pdf):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     photos = load_photos()
-    OUT.mkdir(exist_ok=True)
-    SITE.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    SITE.mkdir(parents=True, exist_ok=True)
     pdf = OUT / "VASER_GROUP_portfolio.pdf"
     print_pdf(build_print_html(photos), pdf)
     (OUT / "VASER_GROUP_portfolio.html").write_text(build_portfolio_html(photos), encoding="utf-8")
