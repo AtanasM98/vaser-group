@@ -2,28 +2,29 @@
    build.py inlines it into every generated page. */
 :root{
   /* palette by function — the only place with color values; change them here */
-  --primary:#4F5BA7;        /* logo colour: text and marks on light grounds, button fill, hero */
+  --primary:#4F5BA7;        /* logo colour: text and marks on light grounds, button fill */
   --primary-strong:#3D4682; /* hover for button and links on light grounds */
-  --primary-deep:#2A3059;   /* dark grounds — cover, footer, print band, dark cards, print contact page */
-  --accent:#A79D4F;         /* gold: on primary-deep for icons/tagline/titles/phones; on light grounds decoration only */
-  --accent-bright:#7788FC;  /* focus rings, link hover on primary-deep */
+  --primary-deep:#2A3059;   /* dark grounds — hero, cover, footer, print band, dark cards, print contact page */
+  --accent:#67B4D6;         /* light blue: on primary-deep for icons/tagline/titles/phones; on light grounds decoration only */
+  --accent-bright:#ADD4E6;  /* focus rings and link hover on primary-deep (too light for white grounds) */
   --text:#1C2430;           /* body text */
   --text-muted:#5C6773;     /* secondary text, captions, PDF footer */
   --surface:#F2F4F6;        /* light sections and cards */
   --bg:#FFFFFF;             /* page and card background */
   --on-primary:#FFFFFF;     /* text and borders on --primary / --primary-deep (and on dark overlays) */
-  --on-accent:#2A3059;      /* text on --accent (hero button); white on the gold is 2.8:1 */
+  --on-accent:#2A3059;      /* text on --accent (hero button); white on the light blue is 2.3:1 */
   --shade:#000000;          /* base for shadows, lightbox overlay, video background */
   /* derived from the palette — no need to edit */
   --shadow-soft:color-mix(in srgb,var(--shade) 7%,transparent);
   --shadow:color-mix(in srgb,var(--shade) 13%,transparent);
   --overlay:color-mix(in srgb,var(--shade) 87%,transparent);
-  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary) 60%,transparent),color-mix(in srgb,var(--primary) 95%,transparent) 60%);
+  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 60%,transparent),color-mix(in srgb,var(--primary-deep) 95%,transparent) 60%);
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
 a{color:inherit}
-a:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hero a:focus-visible,.cover a:focus-visible,footer a:focus-visible{outline-color:var(--accent-bright)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 h1,h2,h3{line-height:1.2;margin:0}
 h2{font-size:28px;margin-bottom:24px}
@@ -81,7 +82,7 @@ nav b span{color:var(--primary)}
 nav .logo{height:40px;width:auto;vertical-align:middle;margin-right:10px}
 nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
 nav .links a:hover{color:var(--primary-strong)}
-.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary);color:var(--on-primary);padding:110px 0}
+.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0}
 .hero .wrap{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
 .hero-logo{height:280px;width:auto;display:block}
 .hero h1{font-size:46px;max-width:640px}
