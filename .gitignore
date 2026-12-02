@@ -2,6 +2,11 @@
 dist/
 src/videos-original/
 
+# local only — not published (public repo)
+CLAUDE.md
+src/photos-original/
+docs/reference/portfolio_VIDMAR_zamzar.pdf
+
 # local / temporary
 _to_delete/
 *.rar

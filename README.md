@@ -11,9 +11,9 @@ src/
   content.json        всички текстове + надписи на снимките
   style.css           един CSS за сайта, HTML портфолиото и PDF
   photos/             снимки, сортирани по номер (0, 1.1, 1.2 … 1.10); 1.x = Обект 1
-  photos-original/    неизрязани оригинали (не се ползват при build)
+  photos-original/    неизрязани оригинали (само локално, не са в git)
   videos/             видеа за сайта (уеб версия + poster), не влизат в PDF
-docs/reference/       стари версии и примерни портфолиа
+docs/reference/       стари версии на портфолиото
 dist/                 генериран изход (не е в git)
   portfolio/          VASER_GROUP_portfolio.pdf + .html
   site/               index.html + img/ + PDF — качва се като статичен сайт
