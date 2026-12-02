@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -275,6 +276,18 @@ def find_browser():
     raise SystemExit("Няма Microsoft Edge или Chrome за печат на PDF.")
 
 
+def wait_for_file(path, timeout=60):
+    """msedge.exe can exit before the headless browser has written the file: wait until its size stops changing."""
+    size, deadline = -1, time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        new = path.stat().st_size if path.exists() else -1
+        if new > 0 and new == size:
+            return True
+        size = new
+        time.sleep(0.5)
+    return False
+
+
 def print_pdf(doc_html, pdf):
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "print.html"
@@ -285,7 +298,7 @@ def print_pdf(doc_html, pdf):
                         "--no-pdf-header-footer", "--print-to-pdf-no-header",
                         f"--print-to-pdf={out}", src.as_uri()],
                        check=True, capture_output=True, timeout=180)
-        if not out.exists():
+        if not wait_for_file(out):
             raise SystemExit("Браузърът не създаде PDF.")
         shutil.move(out, pdf)
 
