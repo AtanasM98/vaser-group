@@ -18,7 +18,7 @@
   --shadow-soft:color-mix(in srgb,var(--shade) 7%,transparent);
   --shadow:color-mix(in srgb,var(--shade) 13%,transparent);
   --overlay:color-mix(in srgb,var(--shade) 87%,transparent);
-  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 60%,transparent),color-mix(in srgb,var(--primary-deep) 95%,transparent) 60%);
+  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 95%,transparent) 40%,color-mix(in srgb,var(--primary-deep) 60%,transparent));
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
@@ -83,7 +83,7 @@ nav .logo{height:40px;width:auto;vertical-align:middle;margin-right:10px}
 nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
 nav .links a:hover{color:var(--primary-strong)}
 .hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0}
-.hero .wrap{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
 .hero-logo{height:280px;width:auto;display:block}
 .hero h1{font-size:46px;max-width:640px}
 .hero .hl{color:var(--accent)}
@@ -95,7 +95,7 @@ nav .links a:hover{color:var(--primary-strong)}
 @media(max-width:720px){
   .cover .wrap{grid-template-columns:1fr} .cover h1{font-size:34px}
   nav .links{display:none} .hero{padding:70px 0} .hero h1{font-size:32px}
-  .hero .wrap{grid-template-columns:1fr;gap:28px} .hero-logo{height:140px}
+  .hero .wrap{grid-template-columns:1fr;gap:28px} .hero-logo{height:140px;order:-1}
 }
 @media print{.box{display:none!important}}
 @media print{body:not(.doc) section{padding:24px 0;break-inside:avoid} .gallery figure{break-inside:avoid}}

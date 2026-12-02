@@ -243,9 +243,9 @@ def build_site(photos, pdf_name):
             + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
     body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
-<header class="hero"{hero_style}><div class="wrap"><img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}">
-<div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
-<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></div></header>
+<header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
+<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
+<img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
 {body_sections(gallery, "От нашите обекти", videos_html(videos) if videos else "")}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
