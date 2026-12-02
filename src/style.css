@@ -82,9 +82,9 @@ nav b span{color:var(--primary)}
 nav .logo{height:40px;width:auto;vertical-align:middle;margin-right:10px}
 nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
 nav .links a:hover{color:var(--primary-strong)}
-.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0}
-.hero .wrap{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
-.hero-logo{height:280px;width:auto;display:block}
+.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0;position:relative;overflow:hidden}
+.hero .wrap>div{position:relative;z-index:1}
+.hero-logo{position:absolute;top:0;right:0;height:100%;width:auto;max-width:calc(100vw - 660px);object-fit:contain;object-position:right bottom;display:block;opacity:.6}
 .hero h1{font-size:46px;max-width:640px}
 .hero .hl{color:var(--accent)}
 .hero p{max-width:560px;font-size:18px;opacity:.92}
@@ -95,7 +95,7 @@ nav .links a:hover{color:var(--primary-strong)}
 @media(max-width:720px){
   .cover .wrap{grid-template-columns:1fr} .cover h1{font-size:34px}
   nav .links{display:none} .hero{padding:70px 0} .hero h1{font-size:32px}
-  .hero .wrap{grid-template-columns:1fr;gap:28px} .hero-logo{height:140px;order:-1}
+  .hero .wrap{display:flex;flex-direction:column} .hero-logo{position:static;height:140px;max-width:none;align-self:flex-start;order:-1;margin-bottom:28px}
 }
 @media print{.box{display:none!important}}
 @media print{body:not(.doc) section{padding:24px 0;break-inside:avoid} .gallery figure{break-inside:avoid}}
