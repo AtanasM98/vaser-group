@@ -2,24 +2,28 @@
    build.py inlines it into every generated page. */
 :root{
   /* palette by function — the only place with color values; change them here */
-  --primary:#0B2E4A;     /* main brand color: covers, footer, headings, dark cards */
-  --accent:#E2641B;      /* highlights: underlines, numbers, labels, icons, buttons */
-  --text:#1C2430;        /* body text */
-  --text-muted:#5C6773;  /* secondary text, captions, PDF footer */
-  --surface:#F2F4F6;     /* light sections and cards */
-  --bg:#FFFFFF;          /* page and card background */
-  --on-primary:#FFFFFF;  /* text and borders on --primary (and on dark overlays) */
-  --on-accent:#FFFFFF;   /* text on --accent (buttons) */
-  --shade:#000000;       /* base for shadows, lightbox overlay, video background */
+  --primary:#4F5BA7;        /* logo colour: text and marks on light grounds, button fill */
+  --primary-strong:#3D4682; /* hover for button and links on light grounds */
+  --primary-deep:#2A3059;   /* dark grounds — hero, cover, footer, print band, dark cards, print contact page */
+  --accent:#A79D4F;         /* gold: on primary-deep for icons/tagline/titles/phones; on light grounds decoration only */
+  --accent-bright:#7788FC;  /* focus rings, link hover on primary-deep */
+  --text:#1C2430;           /* body text */
+  --text-muted:#5C6773;     /* secondary text, captions, PDF footer */
+  --surface:#F2F4F6;        /* light sections and cards */
+  --bg:#FFFFFF;             /* page and card background */
+  --on-primary:#FFFFFF;     /* text and borders on --primary / --primary-deep (and on dark overlays) */
+  --on-accent:#2A3059;      /* text on --accent (hero button); white on the gold is 2.8:1 */
+  --shade:#000000;          /* base for shadows, lightbox overlay, video background */
   /* derived from the palette — no need to edit */
   --shadow-soft:color-mix(in srgb,var(--shade) 7%,transparent);
   --shadow:color-mix(in srgb,var(--shade) 13%,transparent);
   --overlay:color-mix(in srgb,var(--shade) 87%,transparent);
-  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary) 95%,transparent) 40%,color-mix(in srgb,var(--primary) 60%,transparent));
+  --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 95%,transparent) 40%,color-mix(in srgb,var(--primary-deep) 60%,transparent));
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
 a{color:inherit}
+a:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 h1,h2,h3{line-height:1.2;margin:0}
 h2{font-size:28px;margin-bottom:24px}
@@ -31,13 +35,13 @@ section{padding:56px 0}
 .card h3{font-size:17px;margin-bottom:6px;color:var(--primary)}
 .card p{margin:0;color:var(--text-muted);font-size:15px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
-.fact b{display:block;font-size:44px;color:var(--accent);line-height:1}
+.fact b{display:block;font-size:44px;color:var(--primary);line-height:1}
 .fact span{color:var(--text-muted)}
 ul.ticks{list-style:none;padding:0;margin:0}
 ul.ticks li{padding-left:26px;position:relative;margin:6px 0}
-ul.ticks li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+ul.ticks li::before{content:"✓";position:absolute;left:0;color:var(--primary);font-weight:700}
 figure{margin:0}
-figcaption small{display:block;color:var(--accent);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+figcaption small{display:block;color:var(--primary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .gallery figure{background:var(--bg);box-shadow:0 1px 3px var(--shadow)}
 .gallery a{display:block;aspect-ratio:3/4;overflow:hidden}
@@ -48,20 +52,21 @@ figcaption small{display:block;color:var(--accent);font-weight:600;font-size:11p
 .box img{max-width:100%;max-height:85vh}
 .box p{color:var(--on-primary);text-align:center;margin:10px 0 0}
 .box div{position:relative;text-align:center}
-footer{background:var(--primary);color:var(--on-primary);padding:40px 0;text-align:center}
+footer{background:var(--primary-deep);color:var(--on-primary);padding:40px 0;text-align:center}
 footer .big{font-size:26px;font-weight:700;margin:8px 0}
 footer a{color:var(--on-primary);text-decoration:none}
-.link{color:var(--accent);font-weight:600}
+.link{color:var(--primary);font-weight:600}
+.link:hover{color:var(--primary-strong)}
 .ic{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:.45em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.fill{fill:currentColor;stroke:none}
 footer .ic,.cover .ic{color:var(--accent)}
-footer a:hover,.cover a:hover{color:var(--accent)}
+footer a:hover,.cover a:hover{color:var(--accent-bright)}
 .videos{display:flex;flex-wrap:wrap;gap:16px}
 .videos video{display:block;height:min(75vh,640px);max-width:100%;background:var(--shade)}
 .videos figcaption{padding:10px 0;font-size:14px;color:var(--text-muted);max-width:360px}
 
 /* HTML portfolio — cover */
-.cover{background:var(--primary);color:var(--on-primary);padding:48px 0}
+.cover{background:var(--primary-deep);color:var(--on-primary);padding:48px 0}
 .cover .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
 .cover h1{font-size:44px}
 .tag{color:var(--accent);font-weight:600;margin:10px 0 18px;font-size:18px}
@@ -72,13 +77,15 @@ footer a:hover,.cover a:hover{color:var(--accent)}
 nav{position:sticky;top:0;background:var(--bg);box-shadow:0 1px 4px var(--shadow);z-index:5}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
 nav b{color:var(--primary);font-size:20px}
-nav b span{color:var(--accent)}
+nav b span{color:var(--primary)}
 nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
-nav .links a:hover{color:var(--accent)}
-.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary);color:var(--on-primary);padding:110px 0}
+nav .links a:hover{color:var(--primary-strong)}
+.hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0}
 .hero h1{font-size:46px;max-width:640px}
 .hero p{max-width:560px;font-size:18px;opacity:.92}
-.btn{display:inline-block;background:var(--accent);color:var(--on-accent);padding:14px 26px;font-weight:700;text-decoration:none;margin-top:14px}
+.btn{display:inline-block;background:var(--primary);color:var(--on-primary);padding:14px 26px;font-weight:700;text-decoration:none;margin-top:14px}
+.btn:hover{background:var(--primary-strong)}
+.hero .btn{background:var(--accent);color:var(--on-accent)}
 
 @media(max-width:720px){
   .cover .wrap{grid-template-columns:1fr} .cover h1{font-size:34px}
@@ -102,7 +109,7 @@ nav .links a:hover{color:var(--accent)}
 .doc .center img{max-width:100%;max-height:100%}
 /* cover */
 .doc .p-cover{padding:0}
-.doc .band{height:250pt;background:var(--primary);color:var(--on-primary);padding:90pt 42pt 0;position:relative}
+.doc .band{height:250pt;background:var(--primary-deep);color:var(--on-primary);padding:90pt 42pt 0;position:relative}
 .doc .band h1{font-size:38pt;line-height:1}
 .doc .band .tag{font-size:15pt;font-weight:700;margin:12pt 0 0;line-height:1.35}
 .doc .band .label{position:absolute;left:42pt;top:205pt;font-size:11pt}
@@ -119,8 +126,8 @@ nav .links a:hover{color:var(--accent)}
 .doc .fact b{font-size:36pt;margin-bottom:4pt}
 .doc .fact span{display:block;font-size:10.5pt;line-height:1.35}
 .doc ul.ticks li{font-size:12pt;padding-left:18pt;margin:0 0 6pt}
-.doc ul.ticks li::before{content:"";width:7pt;height:7pt;background:var(--accent);top:.45em}
-.doc .dark .card{height:86pt;background:var(--primary);border:0;padding:14pt 14pt 0}
+.doc ul.ticks li::before{content:"";width:7pt;height:7pt;background:var(--primary);top:.45em}
+.doc .dark .card{height:86pt;background:var(--primary-deep);border:0;padding:14pt 14pt 0}
 .doc .dark .card h3{color:var(--accent);font-size:13pt}
 .doc .dark .card p{color:var(--on-primary)}
 /* photo pages, 2x2 */
@@ -130,7 +137,7 @@ nav .links a:hover{color:var(--accent)}
 .doc .grid2 figcaption{padding-top:5pt;font-size:9.5pt;line-height:1.3}
 .doc .grid2 small{font-size:7.5pt;font-weight:700;letter-spacing:0;margin-bottom:1pt}
 /* contact */
-.doc .end{background:var(--primary);color:var(--on-primary);flex-direction:column;text-align:center;padding:0}
+.doc .end{background:var(--primary-deep);color:var(--on-primary);flex-direction:column;text-align:center;padding:0}
 .doc .end .cta{font-size:14pt}
 .doc .end .big{font-size:34pt;font-weight:700;margin:24pt 0 22pt;line-height:1}
 .doc .end .phone{font-size:26pt;font-weight:700;color:var(--accent);line-height:1}
@@ -138,6 +145,7 @@ nav .links a:hover{color:var(--accent)}
 .doc .end .plabel{font-size:11pt;margin-bottom:6pt}
 .doc .end .phone+.phone{margin-top:8pt}
 .doc .end a{color:inherit;text-decoration:none}
-.doc .end .ic,.doc .p-cover .ic{color:var(--accent)}
+.doc .end .ic{color:var(--accent)}
+.doc .p-cover .ic{color:var(--primary)}
 .doc .end .rest{margin-top:30pt}
 .doc .end .small{font-size:13pt;margin-top:8pt}
