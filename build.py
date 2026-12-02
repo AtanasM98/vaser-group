@@ -254,10 +254,11 @@ def build_print_html(photos):
         figs = "".join(f'<figure><div class="center">{img_html(p, data_uri(p))}</div>{caption_html(p)}</figure>'
                        for p in work[i:i + 4])
         add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
-    main = C["phones"][0]
-    phones = f'<div class="plabel">{icon("phone")}{e(main["label"])}</div>' + "".join(
-        f'<div class="phone"><a href="tel:{tel(n)}">{e(n)}</a></div>' for n in main["numbers"])
-    other = contact_lines()[1:]   # other phone groups, e-mail, address, Facebook — with icons and links
+    phones = "".join(
+        f'<div class="pgroup"><div class="plabel">{icon("phone")}{e(g["label"])}</div>'
+        + "".join(f'<div class="phone"><a href="tel:{tel(n)}">{e(n)}</a></div>' for n in g["numbers"]) + "</div>"
+        for g in C["phones"])
+    other = contact_lines()[len(C["phones"]):]   # e-mail, address, Facebook — with icons and links
     add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
         f'<div class="rest">' + "".join(f'<div class="small">{x}</div>' for x in other) + '</div>',
         "end center", footer=False)

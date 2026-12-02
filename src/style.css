@@ -118,8 +118,9 @@ nav .links a:hover{color:var(--orange)}
 .doc .end .cta{font-size:14pt}
 .doc .end .big{font-size:34pt;font-weight:700;margin:24pt 0 22pt;line-height:1}
 .doc .end .phone{font-size:26pt;font-weight:700;color:var(--orange);line-height:1}
-.doc .end .plabel{font-size:11pt;opacity:.8;margin-bottom:8pt}
-.doc .end .phone+.phone{margin-top:10pt}
+.doc .end .pgroup+.pgroup{margin-top:20pt}
+.doc .end .plabel{font-size:11pt;margin-bottom:6pt}
+.doc .end .phone+.phone{margin-top:8pt}
 .doc .end a{color:inherit;text-decoration:none}
 .doc .end .ic,.doc .p-cover .ic{color:var(--orange)}
 .doc .end .rest{margin-top:30pt}
