@@ -15,6 +15,7 @@ import datetime
 import html
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -320,7 +321,10 @@ def build_portfolio_html(photos):
     body = f"""<header class="cover"><div class="wrap"><div><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>
 <p>{e(C["about"])}</p><p><b>{"<br>".join(contact_lines())}</b></p></div>{hero_img}</div></header>
 {body_sections(gallery_html(work, data_uri), "data:image/png;base64," + base64.b64encode(logo_png("logo-white.png", 112)[0]).decode())}"""
-    return page(f'{C["name"]} — портфолио', body)
+    buf = io.BytesIO()
+    square_logo(64).save(buf, "PNG", optimize=True)
+    icon_tag = f'<link rel="icon" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}">'
+    return page(f'{C["name"]} — портфолио', body, head=icon_tag)
 
 
 def logo_png(name, px):
@@ -347,6 +351,90 @@ def highlight(text, phrases):
     return out
 
 
+def css_color(name):
+    """An RGB tuple from a palette variable in style.css :root, so colours stay defined only there."""
+    m = re.search(rf"--{name}:#([0-9A-Fa-f]{{6}})", CSS)
+    return tuple(int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def square_logo(px, bg=None):
+    """The colour logo centred on a px×px square (transparent, or on bg), for favicons and app icons."""
+    im = Image.open(IDENTITY / "logo.png").convert("RGBA")
+    im = im.crop(im.getchannel("A").getbbox())
+    pad = 0.12 if bg else 0.04
+    im.thumbnail((round(px * (1 - 2 * pad)),) * 2, Image.LANCZOS)
+    sq = Image.new("RGBA", (px, px), bg + (255,) if bg else (0, 0, 0, 0))
+    sq.paste(im, ((px - im.width) // 2, (px - im.height) // 2), im)
+    return sq
+
+
+def save_icons(folder):
+    """favicon.ico (16/32/48), favicon.png (192) and apple-touch-icon.png (180, on the page background)."""
+    square_logo(256).save(folder / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    square_logo(192).save(folder / "favicon.png", optimize=True)
+    square_logo(180, css_color("bg")).convert("RGB").save(folder / "apple-touch-icon.png", optimize=True)
+
+
+def og_image(hero, path):
+    """1200×630 share image: the hero photo (clean source) cropped to the Open Graph ratio, then watermarked."""
+    im = ImageOps.fit(ImageOps.exif_transpose(Image.open(PHOTOS / hero["name"])).convert("RGB"), (1200, 630), Image.LANCZOS)
+    watermark(im)
+    im.save(path, "JPEG", quality=82, optimize=True, progressive=True)
+
+
+def json_ld(url):
+    """schema.org Plumber (a LocalBusiness) — name, contacts, address, Facebook — for search engines."""
+    street, = [x.strip() for x in C["address"].split(",", 1)[1:]]
+    data = {
+        "@context": "https://schema.org", "@type": "Plumber",
+        "name": C["name"], "alternateName": C["short"], "description": C["about"],
+        "telephone": [tel(n) for g in C["phones"] for n in g["numbers"]],
+        "email": C["email"],
+        "address": {"@type": "PostalAddress", "streetAddress": street, "postalCode": re.search(r"\d{4}", C["address"]).group(),
+                    "addressLocality": C["city"], "addressCountry": "BG"},
+        "areaServed": C["city"], "sameAs": [C["facebook"]],
+        "knowsAbout": [s["title"] for s in C["services"]],
+    }
+    if url:
+        data |= {"url": url, "logo": url + "img/logo.png", "image": url + "img/og.jpg"}
+    return ('<script type="application/ld+json">'
+            + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+
+
+def site_head(title, desc, url):
+    """Description, icons, theme colour, canonical, Open Graph / Twitter card and JSON-LD for the site."""
+    tags = [
+        f'<meta name="description" content="{e(desc)}">',
+        '<meta name="robots" content="index,follow">',
+        '<meta name="theme-color" content="#%02X%02X%02X">' % css_color("primary-deep"),
+        '<link rel="icon" href="favicon.ico" sizes="48x48">',
+        '<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">',
+        '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+        *([f'<link rel="canonical" href="{e(url)}">', f'<meta property="og:url" content="{e(url)}">'] if url else []),
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="bg_BG">',
+        f'<meta property="og:site_name" content="{e(C["short"])}">',
+        f'<meta property="og:title" content="{e(title)}">',
+        f'<meta property="og:description" content="{e(desc)}">',
+        f'<meta property="og:image" content="{url}img/og.jpg">',
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        json_ld(url),
+    ]
+    return "\n" + "\n".join(tags) + "\n"
+
+
+def save_crawler_files(url):
+    """robots.txt always; sitemap.xml only when the site address (site.url in content.json) is known."""
+    robots = "User-agent: *\nAllow: /\n"
+    if url:
+        robots += f"Sitemap: {url}sitemap.xml\n"
+        (SITE / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"<url><loc>{e(url)}</loc><lastmod>{datetime.date.today()}</lastmod></url></urlset>\n", encoding="utf-8")
+    (SITE / "robots.txt").write_text(robots, encoding="utf-8")
+
+
 def build_site(photos, pdf_name):
     img = SITE / "img"
     img.mkdir(parents=True, exist_ok=True)
@@ -364,17 +452,21 @@ def build_site(photos, pdf_name):
         for v in videos:
             for f in (v["file"], v["poster"]):
                 shutil.copy(VIDEOS / f, SITE / "video" / f)
+    url = C["site"].get("url", "").rstrip("/") + "/" if C["site"].get("url") else ""
+    title = C["site"].get("title") or f'{C["name"]} — {C["tagline"]}'
+    save_icons(SITE)
+    if hero:
+        og_image(hero, img / "og.jpg")
+    save_crawler_files(url)
+    head = site_head(title, C["site"].get("description") or C["about"], url)
     desc = e(C["about"])
-    head = (f'\n<meta name="description" content="{desc}">\n'
-            f'<meta property="og:title" content="{e(C["name"])}"><meta property="og:description" content="{desc}">\n'
-            + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
     body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
 <img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
 {site_sections(photos, by_id.get(C["site"].get("team")), pdf_name)}"""
-    return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
+    return page(title, body, head=head)
 
 
 # ---------------------------------------------------------------- print view → PDF
