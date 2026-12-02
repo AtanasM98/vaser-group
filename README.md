@@ -9,7 +9,7 @@ build.py              генератор (единствен скрипт)
 requirements.txt      Python зависимости (pillow)
 src/
   content.json        всички текстове + надписи на снимките
-  style.css           един CSS за сайта, HTML портфолиото и PDF
+  style.css           един CSS за сайта, HTML портфолиото и PDF; цветовете са само в :root
   photos/             снимки, сортирани по номер (0, 1.1, 1.2 … 1.10); 1.x = Обект 1
   photos-original/    неизрязани оригинали (само локално, не са в git)
   videos/             видеа за сайта (уеб версия + poster), не влизат в PDF

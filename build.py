@@ -204,7 +204,7 @@ def build_site(photos, pdf_name):
     hero = by_id.get(C["site"]["hero"])
     gallery = gallery_html(gal, lambda p: "img/" + p["name"]) + \
         f'<p style="margin-top:20px"><a class="link" href="{pdf_name}">Цялото портфолио (PDF) →</a></p>'
-    hero_style = (f' style="background-image:linear-gradient(90deg,#0B2E4Af2 40%,#0B2E4A99),url(img/{hero["name"]})"'
+    hero_style = (f' style="--hero-img:url(img/{hero["name"]})"'
                   if hero else "")
     videos = C["site"].get("videos", [])
     if videos:
