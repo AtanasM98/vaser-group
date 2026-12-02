@@ -28,8 +28,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PHOTOS = SRC / "photos"
 VIDEOS = SRC / "videos"
-LOGO = SRC / "identity" / "logo.png"
-LOGO_PX = 80   # logo height in px (2x the 40px shown in the nav)
+IDENTITY = SRC / "identity"
 OUT = ROOT / "dist" / "portfolio"
 SITE = ROOT / "dist" / "site"
 C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
@@ -200,19 +199,28 @@ def build_portfolio_html(photos):
     return page(f'{C["name"]} — портфолио', body)
 
 
-def save_logo(path):
-    """Logo trimmed to its visible part (the source has a wide transparent margin), scaled for the nav."""
-    im = Image.open(LOGO).convert("RGBA")
+def save_logo(name, path, px):
+    """Logo trimmed to its visible part (the source has a wide transparent margin), px high (2x the shown size)."""
+    im = Image.open(IDENTITY / name).convert("RGBA")
     im = im.crop(im.getchannel("A").getbbox())
-    im = im.resize((round(im.width * LOGO_PX / im.height), LOGO_PX), Image.LANCZOS)
+    im = im.resize((round(im.width * px / im.height), px), Image.LANCZOS)
     im.save(path, "PNG", optimize=True)
     return im.size
+
+
+def highlight(text, phrases):
+    """Escaped text with each phrase wrapped in <span class="hl">."""
+    out = e(text)
+    for ph in phrases:
+        out = out.replace(e(ph), f'<span class="hl">{e(ph)}</span>', 1)
+    return out
 
 
 def build_site(photos, pdf_name):
     img = SITE / "img"
     img.mkdir(parents=True, exist_ok=True)
-    lw, lh = save_logo(img / "logo.png")
+    lw, lh = save_logo("logo.png", img / "logo.png", 80)          # nav: 40 px
+    hw, hh = save_logo("logo-white.png", img / "logo-white.png", 560)   # hero: 280 px
     for p in photos:
         (img / p["name"]).write_bytes(p["jpg"])
     by_id = {p["id"]: p for p in photos}
@@ -235,8 +243,9 @@ def build_site(photos, pdf_name):
             + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
     body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
-<header class="hero"{hero_style}><div class="wrap"><h1>{e(C["tagline"])}</h1><p>{desc}</p>
-<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></header>
+<header class="hero"{hero_style}><div class="wrap"><img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}">
+<div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
+<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></div></header>
 {body_sections(gallery, "От нашите обекти", videos_html(videos) if videos else "")}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
