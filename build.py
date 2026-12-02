@@ -567,17 +567,22 @@ def build_print_html(photos):
             for n, name, cont, ps in pg)
         add(blocks)
 
-    # last · contact — like the site footer
+    # last · contact — photo band with the CTA and call button, phone and contact cards, faded logo
+    end_photo = work[-1] if work else hero
+    ebg = f' style="--hero-img:url({data_uri(end_photo)})"' if end_photo else ""
     phones = "".join(
-        div(div(e(g["label"]), "plabel") + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>', "phone") for n in g["numbers"]),
-            "pgroup") for g in C["phones"])
+        div(f'<span class="ecard-ic">{icon("phone")}</span>' + div(e(g["label"]), "plabel")
+            + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>', "phone") for n in g["numbers"]), "ecard")
+        for g in C["phones"])
+    infos = "".join(div(x, "ecard info") for x in other)
     pages.append(
         f'<div class="page p-end"><img class="cv-logo" src="{logo}" alt="">'
-        f'<div class="end-main"><img class="end-logo" src="{logo}" alt=""><div class="big">{e(C["name"])}</div>'
-        f'<p class="cta">{e(C["cta"])}</p>'
-        f'<div class="end-cols"><div><h4>Телефони</h4>{phones}</div>'
-        f'<div><h4>Контакти</h4>{"".join(div(x) for x in other)}</div></div></div>'
-        f'<div class="cv-foot">© {datetime.date.today().year} {e(C["name"])}</div></div>')
+        f'<div class="end-band"{ebg}><div class="end-brand"><img src="{logo}" alt="">{e(C["name"])}</div>'
+        f'<div class="end-head"><p class="eyebrow">Контакти</p><h2>{e(C["cta"])}</h2>'
+        f'<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></div>'
+        f'<div class="end-grid"><div class="end-phones">{phones}</div><div class="end-info">{infos}</div></div>'
+        f'<div class="cv-foot"><span>© {datetime.date.today().year} {e(C["name"])}</span>'
+        f'<span>{e(C["tagline"])}</span></div></div>')
     return page(f'{C["name"]} — портфолио', "\n".join(pages), "doc")
 
 

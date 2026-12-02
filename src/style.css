@@ -24,6 +24,8 @@
   --rule-on-light:color-mix(in srgb,var(--text) 15%,transparent);
   --line-soft:color-mix(in srgb,var(--primary-deep) 15%,transparent);
   --chip-border:color-mix(in srgb,var(--primary-deep) 40%,transparent);
+  --end-overlay:linear-gradient(180deg,color-mix(in srgb,var(--primary-deep) 50%,transparent),var(--primary-deep) 96%); /* PDF contact page: photo fades into the deep ground */
+  --card-on-dark:color-mix(in srgb,var(--on-primary) 7%,transparent);
   --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 95%,transparent) 40%,color-mix(in srgb,var(--primary-deep) 60%,transparent));
 }
 *{box-sizing:border-box}
@@ -228,13 +230,29 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .stat span{font-size:10pt;margin-top:8pt;line-height:1.35}
 .doc .p-cover .phone{position:absolute;left:0;right:0;bottom:54pt;text-align:center;font-size:14pt;font-weight:700;color:var(--primary)}
 .doc .p-cover .phone .ic{color:var(--primary)}
-/* contact: deep ground, faded logo */
+/* contact: deep ground, photo band, cards, faded logo */
 .doc .p-end{padding:0;color:var(--on-primary);background:var(--primary-deep)}
-.doc .cv-logo{position:absolute;right:-70pt;top:70pt;height:520pt;opacity:.16}
-.doc .cv-foot{position:absolute;left:42pt;right:42pt;bottom:40pt;padding-top:14pt;border-top:1px solid var(--rule-on-dark);display:flex;flex-wrap:wrap;gap:6pt 22pt;font-size:9.5pt;opacity:.9}
-.doc .cv-foot>div{display:flex;align-items:flex-start}
 .doc .p-end a{color:var(--on-primary);text-decoration:none}
 .doc .p-end .ic{color:var(--accent);margin-top:.15em}
+.doc .cv-logo{position:absolute;left:150pt;bottom:30pt;height:400pt;opacity:.07}
+.doc .end-band{position:relative;height:330pt;padding:0 42pt;background:var(--end-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep)}
+.doc .end-brand{position:absolute;left:42pt;top:40pt;display:flex;align-items:center;gap:10pt;font-size:12pt;font-weight:700;letter-spacing:.02em}
+.doc .end-brand img{height:34pt}
+.doc .end-head{position:absolute;left:42pt;right:42pt;bottom:20pt}
+.doc .end-head .eyebrow{color:var(--accent);font-size:10pt;letter-spacing:.14em;margin-bottom:10pt}
+.doc .end-head h2{font-size:26pt;line-height:1.2;max-width:420pt;margin:0}
+.doc .end-head h2::after{width:40pt;height:3pt;margin-top:14pt}
+.doc .p-end .btn{display:inline-flex;align-items:center;gap:8pt;margin:18pt 0 0;padding:11pt 18pt;font-size:12pt;background:var(--accent);color:var(--on-accent);border-radius:var(--radius)}
+.doc .p-end .btn .ic{margin:0;color:inherit}
+.doc .end-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin:30pt 42pt 0}
+.doc .end-phones,.doc .end-info{display:grid;gap:12pt;align-content:start}
+.doc .ecard{padding:16pt 18pt;background:var(--card-on-dark);border:1px solid var(--rule-on-dark);border-radius:var(--radius)}
+.doc .ecard-ic{float:right}
+.doc .ecard-ic .ic{width:16pt;height:16pt;margin:0}
+.doc .plabel{font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:8pt}
+.doc .p-end .phone{font-size:19pt;font-weight:700;line-height:1.3}
+.doc .ecard.info{display:flex;align-items:flex-start;gap:4pt;padding:13pt 18pt;font-size:11pt}
+.doc .cv-foot{position:absolute;left:42pt;right:42pt;bottom:34pt;padding-top:12pt;border-top:1px solid var(--rule-on-dark);display:flex;justify-content:space-between;gap:20pt;font-size:9pt;opacity:.8}
 /* page 2, all on one page: about, services, equipment, cooperation models + CTA */
 .doc .p-info .sechead{margin-bottom:10pt}
 .doc .p-info .sechead h2{font-size:22pt}
@@ -274,15 +292,3 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .ph.small{display:flex;align-items:center;justify-content:center}
 .doc .ph.small>img{width:auto;height:auto}
 .doc .shots figcaption{padding-top:6pt;font-size:9pt;line-height:1.3;max-height:28pt;overflow:hidden}
-/* contact */
-.doc .p-end .cv-logo{top:auto;bottom:70pt;height:440pt;opacity:.08}
-.doc .end-main{position:absolute;left:42pt;right:42pt;top:150pt}
-.doc .end-logo{height:84pt;display:block}
-.doc .p-end .big{font-size:30pt;font-weight:700;margin:22pt 0 8pt;line-height:1.1}
-.doc .p-end .cta{font-size:13pt;margin:0;opacity:.9;max-width:380pt}
-.doc .end-cols{display:grid;grid-template-columns:1fr 1.25fr;gap:30pt;margin-top:48pt;padding-top:24pt;border-top:1px solid var(--rule-on-dark)}
-.doc .end-cols h4{margin:0 0 14pt;font-size:9.5pt;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
-.doc .plabel{font-size:10pt;opacity:.75;margin-bottom:4pt}
-.doc .pgroup+.pgroup{margin-top:16pt}
-.doc .p-end .phone{font-size:18pt;font-weight:700;line-height:1.3}
-.doc .end-cols>div:last-child>div{display:flex;align-items:flex-start;font-size:11.5pt;margin-bottom:10pt}
