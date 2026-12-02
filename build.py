@@ -23,7 +23,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -49,12 +49,30 @@ def natural_key(p: Path):
     return [int(x) if x.isdigit() else x for x in p.stem.split(".")]
 
 
+def watermark(im):
+    """White logo in the bottom-right corner, 80 % opaque, with a faint soft shadow for light backgrounds."""
+    side = min(im.size)
+    lg = Image.open(IDENTITY / "logo-white.png").convert("RGBA")
+    lg = lg.crop(lg.getchannel("A").getbbox())
+    h = round(side * 0.09)
+    lg = lg.resize((round(lg.width * h / lg.height), h), Image.LANCZOS)
+    alpha = lg.getchannel("A").point(lambda v: v * 0.8)
+    m = round(side * 0.03)
+    x, y = im.width - lg.width - m, im.height - lg.height - m
+    shadow = Image.new("L", im.size, 0)
+    shadow.paste(alpha.point(lambda v: v * 0.5), (x, y))
+    im.paste(Image.new("RGB", im.size), (0, 0), shadow.filter(ImageFilter.GaussianBlur(h * 0.08)))
+    lg.putalpha(alpha)
+    im.paste(lg, (x, y), lg)
+
+
 def load_photos():
     photos = []
     for p in sorted(PHOTOS.glob("*.jp*g"), key=natural_key):
         im = ImageOps.exif_transpose(Image.open(p)).convert("RGB")
         native = im.size
         im.thumbnail((MAX_PX, MAX_PX))
+        watermark(im)
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
         meta = C["photos"].get(p.name, {})
@@ -110,11 +128,20 @@ ICONS = {
     "mail": '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
     "pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
     "fb": '<path d="M14 8V6.5c0-.8.2-1.5 1.5-1.5H17V2h-2.6C11.5 2 10.6 3.9 10.6 6.2V8H8v3h2.6v11H14V11h2.6l.5-3z"/>',
+    # services (content.json services[].icon) and site controls
+    "drop": '<path d="M12 2.7s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
+    "flame": '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 2-2 3-3.5 3.5C11 7 10 5 10 3 7 6 5 10 5 15a7 7 0 0 0 7 7z"/>',
+    "building": '<rect x="4" y="3" width="16" height="18"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+    "plan": '<rect x="5" y="4" width="14" height="17"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/>',
+    "download": '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    "chevron": '<path d="m6 9 6 6 6-6"/>',
+    "play": '<path d="M8 5.5v13l11-6.5z"/>',
 }
+FILLED = {"fb", "play"}
 
 
 def icon(name):
-    cls = "ic fill" if name == "fb" else "ic"
+    cls = "ic fill" if name in FILLED else "ic"
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
 
@@ -190,11 +217,96 @@ def body_sections(gallery, logo_src, gallery_title="Изпълнени обек�
 {footer_html(logo_src)}"""
 
 
-def videos_html(videos):
-    figs = "".join(
-        f'<figure><video controls preload="none" playsinline poster="video/{e(v["poster"])}" '
-        f'src="video/{e(v["file"])}"></video><figcaption>{e(v["caption"])}</figcaption></figure>' for v in videos)
-    return f'<section id="video"><div class="wrap"><h2>Видео от обект</h2><div class="videos">{figs}</div></div></section>'
+# ---------------------------------------------------------------- website sections after the hero
+SITE_LABELS = {"uslugi": "01 · Какво правим", "opit": "02 · В числа",
+               "usloviya": "03 · Как работим заедно", "obekti": "04 · От нашите обекти"}
+MORE, LESS = "Вижте още ({})", "Скрий"
+
+
+def sechead(key, title, sub="", aside=""):
+    sub = f'<p class="sub">{e(sub)}</p>' if sub else ""
+    return f'<div class="sechead"><div><p class="eyebrow">{e(SITE_LABELS[key])}</p><h2>{e(title)}</h2>{sub}</div>{aside}</div>'
+
+
+def services_site():
+    tiles = "".join(
+        f'<div class="svc"><div class="svc-top"><span class="svc-ic">{icon(s["icon"])}</span><span class="svc-n">{i:02d}</span></div>'
+        f'<h3>{e(s["title"])}</h3><p>{e(s["text"])}</p></div>' for i, s in enumerate(C["services"], 1))
+    return sechead("uslugi", "Услуги", aside=f'<p class="aside">{e(C["site"]["services_intro"])}</p>') + div(tiles, "svcs")
+
+
+def experience_site(team):
+    """Team photo with a cutout tab, the facts card over its lower edge, equipment brands below."""
+    stats = "".join(div(f'<b>{e(x["number"])}</b><span>{e(x["text"])}</span>', "stat") for x in C["facts"])
+    photo = (f'<figure class="crew"><img src="img/{team["name"]}" alt="{e(team["caption"])}" loading="lazy">'
+             f'<figcaption class="cutout">{e(team["caption"])}</figcaption></figure>') if team else ""
+    eq = C["site"]["equipment"]
+    chips = f'<span class="chips-label">{e(eq["label"])}</span>' + "".join(f"<span>{e(b)}</span>" for b in eq["brands"])
+    return sechead("opit", "Опит и възможности") + div(photo + div(stats, "stats lift" if team else "stats") + div(chips, "chips"), "exp")
+
+
+def models_site():
+    panels = "".join(
+        f'<div class="model{" dark" if i else ""}"><div><h3>{e(m["title"])}</h3><p>{e(m["text"])}</p></div><dl>'
+        + "".join(f'<dt>{e(r["label"])}</dt><dd>{e(r["value"])}</dd>' for r in m.get("rows", [])) + "</dl></div>"
+        for i, m in enumerate(C["models"]))
+    cta = (f'<div class="ctabar"><p>{e(C["cta"])}</p>'
+           f'<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}{e(MAIN_PHONES[0])}</a></div>')
+    return sechead("usloviya", "Гъвкави условия") + div(panels, "models") + cta
+
+
+def stages_site(photos, pdf_name):
+    """One timeline row per stage (site.stages.order); the first site.stages.show tiles are visible,
+    the rest open with the "show more" button. Videos go first in the stage their "section" names."""
+    st, videos = C["site"]["stages"], C["site"].get("videos", [])
+    groups = []
+    for name in st["order"]:
+        figs = [f'<figure><a class="vid" href="video/{e(v["file"])}" data-video="video/{e(v["file"])}" '
+                f'data-caption="{e(v["caption"])}" aria-label="Пусни видеото: {e(v["caption"])}">'
+                f'<img src="video/{e(v["poster"])}" alt="" loading="lazy"><span class="play">{icon("play")}</span></a>'
+                f'<figcaption>{e(v["caption"])}</figcaption></figure>' for v in videos if v.get("section") == name]
+        figs += [f'<figure><a href="img/{p["name"]}" data-caption="{e(p["caption"])}">'
+                 f'<img src="img/{p["name"]}" alt="{e(p["caption"])}" loading="lazy"></a>'
+                 f'<figcaption>{e(p["caption"])}</figcaption></figure>' for p in photos if p["section"] == name]
+        if figs:
+            groups.append((name, figs))
+    rows = []
+    for n, (name, figs) in enumerate(groups, 1):
+        figs = [f if i < st["show"] else f.replace("<figure>", '<figure class="extra">', 1) for i, f in enumerate(figs)]
+        extra = len(figs) - st["show"]
+        more = (f'<button class="more" type="button" aria-expanded="false" data-more="{e(MORE.format(extra))}">'
+                f'<span>{e(MORE.format(extra))}</span>{icon("chevron")}</button>') if extra > 0 else ""
+        rows.append(f'<li class="stage"><span class="stage-n">{n}</span>'
+                    f'<div class="stage-h"><h3>{e(name)}</h3><p>Етап {n} от {len(groups)}</p></div>'
+                    f'<div class="stage-b"><div class="shots">{"".join(figs)}</div>{more}</div></li>')
+    pdf = f'<a class="btn-line" href="{pdf_name}">{icon("download")}Цялото портфолио (PDF)</a>'
+    return sechead("obekti", "Обекти", st["intro"], pdf) + f'<ol class="stages">{"".join(rows)}</ol>'
+
+
+SITE_SCRIPT = ("<div class=\"box\" id=\"lb\"><div><img id=\"lbi\" alt=\"\"><video id=\"lbv\" controls playsinline></video>"
+               "<p id=\"lbc\"></p></div></div><script>"
+               "const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbv=document.getElementById('lbv'),"
+               "lbc=document.getElementById('lbc');"
+               "function lbClose(){lb.style.display='none';lbv.pause();lbv.removeAttribute('src');lbv.load()}"
+               "document.querySelectorAll('.shots a').forEach(a=>a.onclick=ev=>{ev.preventDefault();const v=a.dataset.video;"
+               "lbi.style.display=v?'none':'block';lbv.style.display=v?'block':'none';"
+               "if(v){lbv.poster=a.querySelector('img').src;lbv.src=v}else{lbi.src=a.querySelector('img').src}"
+               "lbc.textContent=a.dataset.caption;lb.style.display='flex';if(v)lbv.play()});"
+               "lb.onclick=ev=>{if(ev.target!==lbv)lbClose()};"
+               "document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lb.style.display==='flex')lbClose()});"
+               "document.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const o=b.closest('.stage').classList.toggle('open');"
+               f"b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'{LESS}':b.dataset.more}})"
+               "</script>")
+
+
+def site_sections(photos, team, pdf_name):
+    return f"""
+<section id="uslugi" class="sec grey"><div class="wrap">{services_site()}</div></section>
+<section id="opit" class="sec"><div class="wrap">{experience_site(team)}</div></section>
+<section id="usloviya" class="sec grey"><div class="wrap">{models_site()}</div></section>
+<section id="obekti" class="sec"><div class="wrap">{stages_site(photos, pdf_name)}</div></section>
+{SITE_SCRIPT}
+{footer_html("img/logo-white.png")}"""
 
 
 def split_team(photos):
@@ -243,10 +355,7 @@ def build_site(photos, pdf_name):
     for p in photos:
         (img / p["name"]).write_bytes(p["jpg"])
     by_id = {p["id"]: p for p in photos}
-    gal = [by_id[i] for i in C["site"]["gallery"] if i in by_id]
     hero = by_id.get(C["site"]["hero"])
-    gallery = gallery_html(gal, lambda p: "img/" + p["name"]) + \
-        f'<p style="margin-top:20px"><a class="link" href="{pdf_name}">Цялото портфолио (PDF) →</a></p>'
     hero_style = (f' style="--hero-img:url(img/{hero["name"]})"'
                   if hero else "")
     videos = C["site"].get("videos", [])
@@ -255,17 +364,16 @@ def build_site(photos, pdf_name):
         for v in videos:
             for f in (v["file"], v["poster"]):
                 shutil.copy(VIDEOS / f, SITE / "video" / f)
-    video_link = '<a href="#video">Видео</a>' if videos else ""
     desc = e(C["about"])
     head = (f'\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{e(C["name"])}"><meta property="og:description" content="{desc}">\n'
             + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
     body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
-<a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
+<a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
 <img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
-{body_sections(gallery, "img/logo-white.png", "От нашите обекти", videos_html(videos) if videos else "")}"""
+{site_sections(photos, by_id.get(C["site"].get("team")), pdf_name)}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
 
