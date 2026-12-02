@@ -76,8 +76,9 @@ footer a:hover,.cover a:hover{color:var(--accent-bright)}
 /* website */
 nav{position:sticky;top:0;background:var(--bg);box-shadow:0 1px 4px var(--shadow);z-index:5}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
-nav b{color:var(--primary);font-size:20px}
+nav b{color:var(--primary-deep);font-size:20px}
 nav b span{color:var(--primary)}
+nav .logo{height:40px;width:auto;vertical-align:middle;margin-right:10px}
 nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
 nav .links a:hover{color:var(--primary-strong)}
 .hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0}

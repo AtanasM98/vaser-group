@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PHOTOS = SRC / "photos"
 VIDEOS = SRC / "videos"
+LOGO = SRC / "identity" / "logo.png"
+LOGO_PX = 80   # logo height in px (2x the 40px shown in the nav)
 OUT = ROOT / "dist" / "portfolio"
 SITE = ROOT / "dist" / "site"
 C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
@@ -198,9 +200,19 @@ def build_portfolio_html(photos):
     return page(f'{C["name"]} — портфолио', body)
 
 
+def save_logo(path):
+    """Logo trimmed to its visible part (the source has a wide transparent margin), scaled for the nav."""
+    im = Image.open(LOGO).convert("RGBA")
+    im = im.crop(im.getchannel("A").getbbox())
+    im = im.resize((round(im.width * LOGO_PX / im.height), LOGO_PX), Image.LANCZOS)
+    im.save(path, "PNG", optimize=True)
+    return im.size
+
+
 def build_site(photos, pdf_name):
     img = SITE / "img"
     img.mkdir(parents=True, exist_ok=True)
+    lw, lh = save_logo(img / "logo.png")
     for p in photos:
         (img / p["name"]).write_bytes(p["jpg"])
     by_id = {p["id"]: p for p in photos}
@@ -221,7 +233,7 @@ def build_site(photos, pdf_name):
     head = (f'\n<meta name="description" content="{desc}">\n'
             f'<meta property="og:title" content="{e(C["name"])}"><meta property="og:description" content="{desc}">\n'
             + (f'<meta property="og:image" content="img/{hero["name"]}">\n' if hero else ""))
-    body = f"""<nav><div class="wrap"><b>ВАСЕР <span>ГРУП</span></b><div class="links">
+    body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><h1>{e(C["tagline"])}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></header>
