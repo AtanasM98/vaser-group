@@ -36,6 +36,10 @@ footer{background:var(--navy);color:#fff;padding:40px 0;text-align:center}
 footer .big{font-size:26px;font-weight:700;margin:8px 0}
 footer a{color:#fff;text-decoration:none}
 .link{color:var(--orange);font-weight:600}
+.ic{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:.45em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.fill{fill:currentColor;stroke:none}
+footer .ic,.cover .ic{color:var(--orange)}
+footer a:hover,.cover a:hover{color:var(--orange)}
 .videos{display:flex;flex-wrap:wrap;gap:16px}
 .videos video{display:block;height:min(75vh,640px);max-width:100%;background:#000}
 .videos figcaption{padding:10px 0;font-size:14px;color:var(--muted);max-width:360px}

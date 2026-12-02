@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -90,17 +91,35 @@ def phone_group(g):
 def facebook_link():
     url = C["facebook"]
     text = url.split("://", 1)[-1].removeprefix("www.").rstrip("/")
-    return f'<a href="{e(url)}">{e(text)}</a>'
+    return f'<a href="{e(url)}" target="_blank" rel="noopener">{e(text)}</a>'
+
+
+# inline SVG icons (24×24, stroke = currentColor; "fb" is filled)
+ICONS = {
+    "phone": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 '
+             '2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 '
+             '2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    "mail": '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+    "pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    "fb": '<path d="M14 8V6.5c0-.8.2-1.5 1.5-1.5H17V2h-2.6C11.5 2 10.6 3.9 10.6 6.2V8H8v3h2.6v11H14V11h2.6l.5-3z"/>',
+}
+
+
+def icon(name):
+    cls = "ic fill" if name == "fb" else "ic"
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
 
 def contact_lines():
-    """Phones, e-mail, address, Facebook — one HTML line each (empty fields are skipped)."""
-    lines = [phone_group(g) for g in C["phones"]]
+    """Phones, e-mail, address, Facebook — one HTML line each with an icon (empty fields are skipped)."""
+    lines = [icon("phone") + phone_group(g) for g in C["phones"]]
     if C["email"]:
-        lines.append(f'<a href="mailto:{e(C["email"])}">{e(C["email"])}</a>')
-    lines.append(e(C["address"] or C["city"]))
+        lines.append(icon("mail") + f'<a href="mailto:{e(C["email"])}">{e(C["email"])}</a>')
+    addr = C["address"] or C["city"]
+    maps = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(addr)
+    lines.append(icon("pin") + f'<a href="{e(maps)}" target="_blank" rel="noopener">{e(addr)}</a>')
     if C["facebook"]:
-        lines.append(facebook_link())
+        lines.append(icon("fb") + facebook_link())
     return lines
 
 
@@ -201,7 +220,7 @@ def build_site(photos, pdf_name):
     body = f"""<nav><div class="wrap"><b>ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a>{video_link}<a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><h1>{e(C["tagline"])}</h1><p>{desc}</p>
-<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">Обадете се: {e(MAIN_PHONES[0])}</a></div></header>
+<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></header>
 {body_sections(gallery, "От нашите обекти", videos_html(videos) if videos else "")}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
