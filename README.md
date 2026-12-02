@@ -27,3 +27,8 @@ python build.py
 ```
 
 PDF се печата от HTML с headless Microsoft Edge (fallback Chrome). Файловете в `dist/` не се редактират на ръка.
+
+## Публикуване
+
+Всеки push в `main` пуска `.github/workflows/pages.yml`: build на Windows (Edge) → GitHub Pages.
+Сайт: https://atanasm98.github.io/vaser-group/
