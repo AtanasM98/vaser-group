@@ -75,26 +75,32 @@ def page(title, body, body_class="", head=""):
             f'<title>{e(title)}</title>{head}<style>{CSS}</style></head><body{cls}>\n{body}\n</body></html>')
 
 
-MAIN_PHONES = [p["number"] for p in C["phones"] if not p["label"]]
+MAIN_PHONES = C["phones"][0]["numbers"]   # first group = specialists; shown on cover, footer, call button
 
 
 def tel(number):
     return "+359" + "".join(ch for ch in number if ch.isdigit())[1:]
 
 
-def phone_link(p):
-    label = f' ({e(p["label"])})' if p["label"] else ""
-    return f'<a href="tel:{tel(p["number"])}">{e(p["number"])}</a>{label}'
+def phone_group(g):
+    links = " · ".join(f'<a href="tel:{tel(n)}">{e(n)}</a>' for n in g["numbers"])
+    return f'{e(g["label"])}: {links}'
+
+
+def facebook_link():
+    url = C["facebook"]
+    text = url.split("://", 1)[-1].removeprefix("www.").rstrip("/")
+    return f'<a href="{e(url)}">{e(text)}</a>'
 
 
 def contact_lines():
     """Phones, e-mail, address, Facebook — one HTML line each (empty fields are skipped)."""
-    lines = [" · ".join(phone_link(p) for p in C["phones"])]
+    lines = [phone_group(g) for g in C["phones"]]
     if C["email"]:
         lines.append(f'<a href="mailto:{e(C["email"])}">{e(C["email"])}</a>')
     lines.append(e(C["address"] or C["city"]))
     if C["facebook"]:
-        lines.append(f'<a href="{e(C["facebook"])}">Facebook</a>')
+        lines.append(facebook_link())
     return lines
 
 
@@ -228,9 +234,13 @@ def build_print_html(photos):
         figs = "".join(f'<figure><div class="center">{img_html(p, data_uri(p))}</div>{caption_html(p)}</figure>'
                        for p in work[i:i + 4])
         add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
-    phones = "".join(f'<div class="phone">{e(n)}</div>' for n in MAIN_PHONES)
-    other = [f'{e(p["label"]).capitalize()}: {e(p["number"])}' for p in C["phones"] if p["label"]]
-    other += [e(x) for x in (C["email"], C["address"] or C["city"], C["facebook"]) if x]
+    main = C["phones"][0]
+    phones = f'<div class="plabel">{e(main["label"])}</div>' + "".join(
+        f'<div class="phone">{e(n)}</div>' for n in main["numbers"])
+    other = [f'{e(g["label"])}: {" · ".join(map(e, g["numbers"]))}' for g in C["phones"][1:]]
+    other += [e(x) for x in (C["email"], C["address"] or C["city"]) if x]
+    if C["facebook"]:
+        other.append(facebook_link())
     add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
         f'<div class="rest">' + "".join(f'<div class="small">{x}</div>' for x in other) + '</div>',
         "end center", footer=False)
