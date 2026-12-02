@@ -230,22 +230,39 @@ def sechead(key, title, sub="", aside=""):
     return f'<div class="sechead"><div><p class="eyebrow">{e(SITE_LABELS[key])}</p><h2>{e(title)}</h2>{sub}</div>{aside}</div>'
 
 
-def services_site():
-    tiles = "".join(
+def brand_html():
+    """The short name in two colours, as in the site nav: "ВАСЕР <span>ГРУП</span>"."""
+    first, _, last = C["short"].rpartition(" ")
+    return f'{e(first)} <span>{e(last)}</span>' if first else e(last)
+
+
+def services_tiles():
+    return div("".join(
         f'<div class="svc"><div class="svc-top"><span class="svc-ic">{icon(s["icon"])}</span><span class="svc-n">{i:02d}</span></div>'
-        f'<h3>{e(s["title"])}</h3><p>{e(s["text"])}</p></div>' for i, s in enumerate(C["services"], 1))
-    return sechead("uslugi", "Услуги", aside=f'<p class="aside">{e(C["site"]["services_intro"])}</p>') + div(tiles, "svcs")
+        f'<h3>{e(s["title"])}</h3><p>{e(s["text"])}</p></div>' for i, s in enumerate(C["services"], 1)), "svcs")
+
+
+def services_site():
+    return sechead("uslugi", "Услуги", aside=f'<p class="aside">{e(C["site"]["services_intro"])}</p>') + services_tiles()
+
+
+def crew_stats(team, src):
+    """Team photo with a cutout tab and the facts card over its lower edge (no photo: just the card)."""
+    stats = "".join(div(f'<b>{e(x["number"])}</b><span>{e(x["text"])}</span>', "stat") for x in C["facts"])
+    photo = (f'<figure class="crew"><img src="{src(team)}" alt="{e(team["caption"])}" loading="lazy">'
+             f'<figcaption class="cutout">{e(team["caption"])}</figcaption></figure>') if team else ""
+    return photo + div(stats, "stats lift" if team else "stats")
+
+
+def equipment_chips():
+    eq = C["site"]["equipment"]
+    return div(f'<span class="chips-label">{e(eq["label"])}</span>' + "".join(f"<span>{e(b)}</span>" for b in eq["brands"]), "chips")
 
 
 def experience_site(team, src=lambda p: f"img/{p['name']}"):
     """Team photo with a cutout tab, the facts card over its lower edge, equipment brands below.
     src: photo → image URL (site: img/ file; print view: data URI)."""
-    stats = "".join(div(f'<b>{e(x["number"])}</b><span>{e(x["text"])}</span>', "stat") for x in C["facts"])
-    photo = (f'<figure class="crew"><img src="{src(team)}" alt="{e(team["caption"])}" loading="lazy">'
-             f'<figcaption class="cutout">{e(team["caption"])}</figcaption></figure>') if team else ""
-    eq = C["site"]["equipment"]
-    chips = f'<span class="chips-label">{e(eq["label"])}</span>' + "".join(f"<span>{e(b)}</span>" for b in eq["brands"])
-    return sechead("opit", "Опит и възможности") + div(photo + div(stats, "stats lift" if team else "stats") + div(chips, "chips"), "exp")
+    return sechead("opit", "Опит и възможности") + div(crew_stats(team, src) + equipment_chips(), "exp")
 
 
 def models_site():
@@ -462,7 +479,7 @@ def build_site(photos, pdf_name):
     save_crawler_files(url)
     head = site_head(title, C["site"].get("description") or C["about"], url)
     desc = e(C["about"])
-    body = f"""<nav><div class="wrap"><b><img class="logo" src="img/{LOGO}" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
+    body = f"""<nav><div class="wrap"><b><img class="logo" src="img/{LOGO}" alt="" width="{lw // 2}" height="{lh // 2}">{brand_html()}</b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
@@ -510,11 +527,6 @@ def shot_html(p):
     return f'<figure><div class="{cls}">{img}</div>{cap}</figure>'
 
 
-def print_sechead(key, title, sub=""):
-    sub = f'<p class="sub">{e(sub)}</p>' if sub else ""
-    return f'<div class="sechead"><div><p class="eyebrow">{e(SITE_LABELS[key])}</p><h2>{e(title)}</h2>{sub}</div></div>'
-
-
 def build_print_html(photos):
     team, work = split_team(photos)
     by_id = {p["id"]: p for p in photos}
@@ -528,42 +540,25 @@ def build_print_html(photos):
                 + f'</div><div>{n}</div></div>') if footer else ""
         pages.append(f'<div class="page {cls}">{inner}{foot}</div>')
 
-    # 1 · cover — the site hero: photo under the deep overlay, faded logo, highlighted tagline, call button
+    # 1 · cover — the site hero as the top band (photo under the overlay, faded logo, name, tagline),
+    #     then the team photo with the facts card over it and the main phones
     hero = by_id.get(C["site"]["hero"])
     bg = f' style="--hero-img:url({data_uri(hero)})"' if hero else ""
     other = contact_lines()[len(C["phones"]):]
-    pages.append(
-        f'<div class="page p-cover"{bg}><img class="cv-logo" src="{logo}" alt="">'
-        f'<div class="cv-brand"><img src="{logo}" alt="">{e(C["name"])}</div>'
-        f'<div class="cv-main"><p class="eyebrow">Портфолио</p>'
-        f'<h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1>'
-        f'<p class="lead">{e(C["site"]["services_intro"])}</p>'
-        f'<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}{e(C["phones"][0]["label"])}: '
-        f'{" · ".join(map(e, MAIN_PHONES))}</a></div>'
-        f'<div class="cv-foot">{"".join(div(x) for x in other)}</div></div>')
+    add(f'<div class="band"{bg}><img class="cv-logo" src="{logo}" alt=""><p class="eyebrow">Портфолио</p>'
+        f'<h1>{e(C["name"])}</h1><div class="tag">{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</div></div>'
+        + div(crew_stats(team, data_uri), "exp")
+        + f'<div class="phone">{icon("phone")}{" &nbsp;·&nbsp; ".join(map(e, MAIN_PHONES))}'
+        f' &nbsp; &nbsp;{icon("pin")}{e(C["city"])}</div>', "p-cover")
 
-    # 2 · about + services
-    add(f'<div class="sechead"><div><p class="eyebrow">За нас</p><h2>{e(C["short"])}</h2></div></div>'
-        f'<p class="about">{e(C["about"])}</p><div class="svc-wrap">{services_site()}</div>', "grey")
+    # 2 · one page: about, services, equipment, cooperation models + CTA
+    add(f'<div class="sechead"><div><p class="eyebrow">За нас</p><h2 class="brand">{brand_html()}</h2></div></div>'
+        f'<p class="about">{e(C["about"])}</p>{services_tiles()}{equipment_chips()}' + models_site(), "p-info grey")
 
-    # 3 · experience: team photo, facts card, equipment
-    add(experience_site(team, data_uri))
-
-    # 4 · cooperation models + CTA, then the projects overview with page numbers
     stages = print_stages(work)
     ppages = paginate(stages)
-    first = len(pages) + 2                      # the photo pages start after this page
-    starts = {}
-    for i, pg in enumerate(ppages):
-        for n, name, cont, _ in pg:
-            starts.setdefault(n, first + i)
-    overview = "".join(
-        f'<li><span class="stage-n">{n}</span><b>{e(name)}</b><span class="cnt">{len(ps)} снимки</span>'
-        f'<span class="pg">стр. {starts[n]}</span></li>' for n, name, ps in stages)
-    add(models_site() + '<div class="ov">' + print_sechead("obekti", "Обекти", C["site"]["stages"]["intro"])
-        + f'<ol class="overview">{overview}</ol></div>', "grey")
 
-    # 5 … · photo pages: stage header (number, name, "Етап n от N") and photos two per row
+    # 3 … · photo pages: stage header (number, name, "Етап n от N") and photos two per row
     for pg in ppages:
         blocks = "".join(
             f'<div class="stage"><div class="stage-hd"><span class="stage-n">{n}</span><h3>{e(name)}</h3>'

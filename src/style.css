@@ -24,7 +24,6 @@
   --rule-on-light:color-mix(in srgb,var(--text) 15%,transparent);
   --line-soft:color-mix(in srgb,var(--primary-deep) 15%,transparent);
   --chip-border:color-mix(in srgb,var(--primary-deep) 40%,transparent);
-  --cover-overlay:linear-gradient(180deg,color-mix(in srgb,var(--primary-deep) 45%,transparent),color-mix(in srgb,var(--primary-deep) 97%,transparent) 60%); /* PDF cover: photo shows at the top, text sits on solid deep */
   --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 95%,transparent) 40%,color-mix(in srgb,var(--primary-deep) 60%,transparent));
 }
 *{box-sizing:border-box}
@@ -211,61 +210,56 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .sechead .aside{max-width:230pt;font-size:10.5pt}
 .doc .sechead .sub{margin-top:8pt;font-size:11pt;max-width:none}
 .doc .ic{stroke-width:2}
-/* cover and contact: deep ground, faded logo */
-.doc .p-cover,.doc .p-end{padding:0;color:var(--on-primary);background:var(--primary-deep)}
-.doc .p-cover{background:var(--cover-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep)}
-.doc .cv-logo{position:absolute;right:-70pt;top:70pt;height:520pt;opacity:.16}
-.doc .cv-brand{position:absolute;left:42pt;top:42pt;display:flex;align-items:center;gap:10pt;font-size:13pt;font-weight:700;letter-spacing:.02em}
-.doc .cv-brand img{height:36pt}
-.doc .cv-main{position:absolute;left:42pt;right:42pt;bottom:118pt}
-.doc .p-cover .eyebrow{color:var(--accent);font-size:10pt;letter-spacing:.14em;margin-bottom:12pt}
-.doc .p-cover h1{font-size:32pt;line-height:1.15;max-width:470pt}
-.doc .p-cover .hl{color:var(--accent)}
-.doc .lead{font-size:12.5pt;max-width:390pt;margin:16pt 0 22pt;opacity:.92}
-.doc .p-cover .btn{display:inline-flex;align-items:center;gap:8pt;margin:0;padding:11pt 18pt;font-size:12pt;background:var(--accent);color:var(--on-accent);border-radius:var(--radius)}
-.doc .p-cover .btn .ic{margin:0;color:inherit}
-.doc .cv-foot{position:absolute;left:42pt;right:42pt;bottom:40pt;padding-top:14pt;border-top:1px solid var(--rule-on-dark);display:flex;flex-wrap:wrap;gap:6pt 22pt;font-size:9.5pt;opacity:.9}
-.doc .cv-foot>div{display:flex;align-items:flex-start}
-.doc .p-cover a,.doc .p-end a{color:var(--on-primary);text-decoration:none}
-.doc .p-cover .ic,.doc .p-end .ic{color:var(--accent);margin-top:.15em}
-/* about + services */
-.doc .about{font-size:13.5pt;line-height:1.5;margin:0 0 34pt;max-width:470pt}
-.doc .svc-wrap .sechead{margin-bottom:16pt}
-.doc .svcs{grid-template-columns:1fr 1fr;gap:10pt}
-.doc .svc{min-height:170pt;padding:22pt 20pt 22pt;gap:10pt;border-radius:var(--radius)}
-.doc .svc-ic{width:36pt;height:36pt;border-radius:var(--radius)}
-.doc .svc-ic .ic{width:18pt;height:18pt}
-.doc .svc-n{font-size:10pt}
-.doc .svc h3{font-size:14pt;margin-top:4pt}
-.doc .svc p{font-size:10.5pt}
-/* experience */
-.doc .exp{--lift:46pt;--inset:22pt}
-.doc .crew img{height:390pt;border-radius:var(--radius)}
+/* cover: the site hero as the top band, team photo, main phones */
+.doc .p-cover{padding:0}
+.doc .band{position:relative;overflow:hidden;height:300pt;padding:84pt 42pt 0;color:var(--on-primary);background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep)}
+.doc .band>:not(.cv-logo){position:relative;max-width:330pt}
+.doc .band .cv-logo{position:absolute;right:30pt;top:0;height:100%;width:auto;opacity:.25}
+.doc .band .eyebrow{color:var(--accent);font-size:10pt;letter-spacing:.14em;margin-bottom:12pt}
+.doc .band h1{font-size:38pt;line-height:1}
+.doc .band .tag{font-size:15pt;font-weight:700;margin-top:14pt;line-height:1.35}
+.doc .band .hl{color:var(--accent)}
+.doc .p-cover .exp{margin:26pt 42pt 0;--lift:46pt;--inset:22pt}
+.doc .crew img{height:330pt;object-position:50% 70%;border-radius:var(--radius)}
 .doc .cutout{font-size:9.5pt;padding:7pt 12pt}
 .doc .stats{box-shadow:none}
-.doc .stat{padding:18pt 16pt 20pt}
-.doc .stat b{font-size:38pt}
+.doc .stat{padding:16pt 16pt 18pt}
+.doc .stat b{font-size:36pt}
 .doc .stat span{font-size:10pt;margin-top:8pt;line-height:1.35}
-.doc .chips{margin-top:26pt;gap:8pt}
-.doc .chips span{font-size:10.5pt;padding:6pt 12pt;border-radius:var(--radius)}
+.doc .p-cover .phone{position:absolute;left:0;right:0;bottom:54pt;text-align:center;font-size:14pt;font-weight:700;color:var(--primary)}
+.doc .p-cover .phone .ic{color:var(--primary)}
+/* contact: deep ground, faded logo */
+.doc .p-end{padding:0;color:var(--on-primary);background:var(--primary-deep)}
+.doc .cv-logo{position:absolute;right:-70pt;top:70pt;height:520pt;opacity:.16}
+.doc .cv-foot{position:absolute;left:42pt;right:42pt;bottom:40pt;padding-top:14pt;border-top:1px solid var(--rule-on-dark);display:flex;flex-wrap:wrap;gap:6pt 22pt;font-size:9.5pt;opacity:.9}
+.doc .cv-foot>div{display:flex;align-items:flex-start}
+.doc .p-end a{color:var(--on-primary);text-decoration:none}
+.doc .p-end .ic{color:var(--accent);margin-top:.15em}
+/* page 2, all on one page: about, services, equipment, cooperation models + CTA */
+.doc .p-info .sechead{margin-bottom:10pt}
+.doc .p-info .sechead h2{font-size:22pt}
+.doc .brand{color:var(--primary-deep)}
+.doc .brand span{color:var(--primary)}
+.doc .about{font-size:12pt;line-height:1.45;margin:0 0 14pt}
+.doc .svcs{grid-template-columns:1fr 1fr;gap:10pt}
+.doc .svc{min-height:0;padding:14pt 18pt 16pt;gap:6pt;border-radius:var(--radius)}
+.doc .svc-ic{width:34pt;height:34pt;border-radius:var(--radius)}
+.doc .svc-ic .ic{width:17pt;height:17pt}
+.doc .svc-n{font-size:10pt}
+.doc .svc h3{font-size:14pt;margin-top:2pt}
+.doc .svc p{font-size:10.5pt;line-height:1.4}
+.doc .chips{margin:12pt 0 18pt;gap:8pt}
+.doc .chips span{font-size:10.5pt;padding:5pt 12pt;border-radius:var(--radius)}
 .doc .chips .chips-label{font-size:8.5pt;margin-right:6pt}
-/* cooperation models + CTA + projects overview */
-.doc .models{grid-template-columns:1fr 1fr;gap:12pt}
-.doc .model{padding:20pt 20pt 18pt;gap:14pt;border-radius:var(--radius)}
-.doc .model h3{font-size:16pt;margin-bottom:4pt}
+.doc .models{grid-template-columns:1fr 1fr;gap:10pt}
+.doc .model{padding:16pt 20pt 14pt;gap:10pt;border-radius:var(--radius)}
+.doc .model h3{font-size:15pt;margin-bottom:4pt}
 .doc .model p{font-size:10.5pt}
-.doc .model dt{font-size:9.5pt;padding:7pt 16pt 7pt 0}
-.doc .model dd{font-size:10.5pt;padding:7pt 0}
-.doc .ctabar{margin-top:14pt;padding:14pt 18pt;gap:12pt;background:var(--bg);border-radius:var(--radius)}
+.doc .model dt{font-size:9.5pt;padding:5pt 16pt 5pt 0}
+.doc .model dd{font-size:10.5pt;padding:5pt 0}
+.doc .ctabar{margin-top:10pt;padding:12pt 18pt;gap:12pt;background:var(--bg);border-radius:var(--radius)}
 .doc .ctabar p{font-size:11.5pt;max-width:300pt}
 .doc .ctabar .btn{padding:9pt 14pt;font-size:11pt;border-radius:var(--radius)}
-.doc .ov{margin-top:36pt}
-.doc .ov .sechead{margin-bottom:10pt}
-.doc .overview{list-style:none;margin:0;padding:0}
-.doc .overview li{display:flex;align-items:center;gap:12pt;padding:7pt 0;border-bottom:1px solid var(--rule-on-light);font-size:11.5pt}
-.doc .overview b{flex:1}
-.doc .overview .cnt{font-size:9.5pt;color:var(--text-muted)}
-.doc .overview .pg{width:44pt;text-align:right;font-size:9.5pt;font-weight:700;color:var(--primary)}
 .doc .stage-n{position:static;flex:none;width:24pt;height:24pt;margin:0;font-size:10pt}
 /* photo pages */
 .doc .stage{display:block;margin:0 0 14pt;padding:0;border:0}
