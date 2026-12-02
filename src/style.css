@@ -95,7 +95,7 @@ nav .links a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15p
 nav .links a:hover{color:var(--primary-strong)}
 .hero{background:var(--hero-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep);color:var(--on-primary);padding:110px 0;position:relative;overflow:hidden}
 .hero .wrap>div{position:relative;z-index:1}
-.hero-logo{position:absolute;top:0;right:max(24px,calc((100% - 1080px) / 2 + 24px));height:100%;width:auto;display:block;opacity:.25}
+.hero-logo{--x:calc(max(0px,(100% - 1080px) / 2) + 24px + 640px + 48px);position:absolute;top:0;left:var(--x);width:calc(100% - var(--x));height:100%;object-fit:contain;object-position:left center;display:block;opacity:.25} /* starts 48px after the text column (wrap padding + h1 max-width), never behind it */
 .hero h1{font-size:46px;max-width:640px}
 .hero .hl{color:var(--accent)}
 .hero p{max-width:560px;font-size:18px;opacity:.92}
@@ -103,10 +103,11 @@ nav .links a:hover{color:var(--primary-strong)}
 .btn:hover{background:var(--primary-strong)}
 .hero .btn{background:var(--accent);color:var(--on-accent)}
 
+@media(min-width:721px) and (max-width:900px){.hero-logo{display:none}}
 @media(max-width:720px){
   .cover .wrap{grid-template-columns:1fr} .cover h1{font-size:34px}
   nav .links{display:none} .hero{padding:70px 0} .hero h1{font-size:32px}
-  .hero .wrap{display:flex;flex-direction:column} footer .fcols{grid-template-columns:1fr;gap:24px} .hero-logo{position:static;height:140px;align-self:flex-start;order:-1;margin-bottom:28px}
+  .hero .wrap{display:flex;flex-direction:column} footer .fcols{grid-template-columns:1fr;gap:24px} .hero-logo{position:static;height:140px;width:auto;align-self:flex-start;order:-1;margin-bottom:28px}
 }
 @media print{.box{display:none!important}}
 @media print{body:not(.doc) section{padding:24px 0;break-inside:avoid} .gallery figure{break-inside:avoid}}
