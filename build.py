@@ -11,6 +11,7 @@ Output: dist/portfolio/VASER_GROUP_portfolio.html   (one file, images embedded)
 Run:    python build.py      (needs: pip install -r requirements.txt; Microsoft Edge or Chrome)
 """
 import base64
+import datetime
 import html
 import io
 import json
@@ -167,15 +168,26 @@ def gallery_html(photos, src):
             "const i=a.querySelector('img');lbi.src=i.src;lbc.textContent=i.alt;lb.style.display='flex'})</script>")
 
 
-def body_sections(gallery, gallery_title="Изпълнени обекти", extra=""):
-    contact = "".join(div(x) for x in contact_lines())
+def footer_html(logo_src):
+    """Site-style footer: brand column, phones, other contacts; copyright bar."""
+    brand = (f'<img class="flogo" src="{logo_src}" alt="">'
+             f'<div class="big">{e(C["name"])}</div><p>{e(C["cta"])}</p>')
+    phones = "<h4>Телефони</h4>" + "".join(
+        div(e(g["label"]), "flabel") + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>') for n in g["numbers"])
+        for g in C["phones"])
+    other = "<h4>Контакти</h4>" + "".join(div(x) for x in contact_lines()[len(C["phones"]):])
+    year = datetime.date.today().year
+    return (f'<footer id="kontakt"><div class="wrap"><div class="fcols">{div(brand)}{div(phones)}{div(other)}</div>'
+            f'<div class="fbottom">© {year} {e(C["name"])}</div></div></footer>')
+
+
+def body_sections(gallery, logo_src, gallery_title="Изпълнени обекти", extra=""):
     return f"""
 <section id="uslugi"><div class="wrap"><h2>Услуги</h2>{cards_html(C["services"])}</div></section>
 <section id="opit" class="grey"><div class="wrap"><h2>Опит и възможности</h2>{facts_html()}{equipment_html()}</div></section>
 <section id="usloviya"><div class="wrap"><h2>Гъвкави условия</h2>{cards_html(C["models"])}</div></section>
 <section id="obekti" class="grey"><div class="wrap"><h2>{gallery_title}</h2>{gallery}</div></section>{extra}
-<footer id="kontakt"><div class="wrap"><div>{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>
-{contact}</div></footer>"""
+{footer_html(logo_src)}"""
 
 
 def videos_html(videos):
@@ -195,17 +207,24 @@ def build_portfolio_html(photos):
     hero_img = f'<img class="team" src="{data_uri(team)}" alt="Екипът">' if team else ""
     body = f"""<header class="cover"><div class="wrap"><div><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>
 <p>{e(C["about"])}</p><p><b>{"<br>".join(contact_lines())}</b></p></div>{hero_img}</div></header>
-{body_sections(gallery_html(work, data_uri))}"""
+{body_sections(gallery_html(work, data_uri), "data:image/png;base64," + base64.b64encode(logo_png("logo-white.png", 112)[0]).decode())}"""
     return page(f'{C["name"]} — портфолио', body)
 
 
-def save_logo(name, path, px):
+def logo_png(name, px):
     """Logo trimmed to its visible part (the source has a wide transparent margin), px high (2x the shown size)."""
     im = Image.open(IDENTITY / name).convert("RGBA")
     im = im.crop(im.getchannel("A").getbbox())
     im = im.resize((round(im.width * px / im.height), px), Image.LANCZOS)
-    im.save(path, "PNG", optimize=True)
-    return im.size
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue(), im.size
+
+
+def save_logo(name, path, px):
+    png, size = logo_png(name, px)
+    path.write_bytes(png)
+    return size
 
 
 def highlight(text, phrases):
@@ -246,7 +265,7 @@ def build_site(photos, pdf_name):
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
 <img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
-{body_sections(gallery, "От нашите обекти", videos_html(videos) if videos else "")}"""
+{body_sections(gallery, "img/logo-white.png", "От нашите обекти", videos_html(videos) if videos else "")}"""
     return page(f'{C["name"]} — {C["tagline"]}', body, head=head)
 
 
