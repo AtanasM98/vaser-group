@@ -31,6 +31,7 @@ SRC = ROOT / "src"
 PHOTOS = SRC / "photos"
 VIDEOS = SRC / "videos"
 IDENTITY = SRC / "identity"
+LOGO, LOGO_WHITE = "logo.png", "logo-white.png"   # in IDENTITY; same names under dist/site/img/
 OUT = ROOT / "dist" / "portfolio"
 SITE = ROOT / "dist" / "site"
 C = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
@@ -53,7 +54,7 @@ def natural_key(p: Path):
 def watermark(im):
     """White logo in the bottom-right corner, 80 % opaque, with a faint soft shadow for light backgrounds."""
     side = min(im.size)
-    lg = Image.open(IDENTITY / "logo-white.png").convert("RGBA")
+    lg = Image.open(IDENTITY / LOGO_WHITE).convert("RGBA")
     lg = lg.crop(lg.getchannel("A").getbbox())
     h = round(side * 0.09)
     lg = lg.resize((round(lg.width * h / lg.height), h), Image.LANCZOS)
@@ -191,9 +192,9 @@ def gallery_html(photos, src):
                    f'{caption_html(p)}</figure>' for p in photos)
     # one shared lightbox, so each image is embedded only once
     return (div(figs, "gallery")
-            + '<div class="box" id="lb" onclick="this.style.display=\'none\'"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>'
+            + '<div class="box" id="lb" onclick="this.classList.remove(\'on\')"><div><img id="lbi" alt=""><p id="lbc"></p></div></div>'
             "<script>document.querySelectorAll('.gallery a').forEach(a=>a.onclick=ev=>{ev.preventDefault();"
-            "const i=a.querySelector('img');lbi.src=i.src;lbc.textContent=i.alt;lb.style.display='flex'})</script>")
+            "const i=a.querySelector('img');lbi.src=i.src;lbc.textContent=i.alt;lb.classList.add('on')})</script>")
 
 
 def footer_html(logo_src):
@@ -236,10 +237,11 @@ def services_site():
     return sechead("uslugi", "Услуги", aside=f'<p class="aside">{e(C["site"]["services_intro"])}</p>') + div(tiles, "svcs")
 
 
-def experience_site(team):
-    """Team photo with a cutout tab, the facts card over its lower edge, equipment brands below."""
+def experience_site(team, src=lambda p: f"img/{p['name']}"):
+    """Team photo with a cutout tab, the facts card over its lower edge, equipment brands below.
+    src: photo → image URL (site: img/ file; print view: data URI)."""
     stats = "".join(div(f'<b>{e(x["number"])}</b><span>{e(x["text"])}</span>', "stat") for x in C["facts"])
-    photo = (f'<figure class="crew"><img src="img/{team["name"]}" alt="{e(team["caption"])}" loading="lazy">'
+    photo = (f'<figure class="crew"><img src="{src(team)}" alt="{e(team["caption"])}" loading="lazy">'
              f'<figcaption class="cutout">{e(team["caption"])}</figcaption></figure>') if team else ""
     eq = C["site"]["equipment"]
     chips = f'<span class="chips-label">{e(eq["label"])}</span>' + "".join(f"<span>{e(b)}</span>" for b in eq["brands"])
@@ -288,13 +290,13 @@ SITE_SCRIPT = ("<div class=\"box\" id=\"lb\"><div><img id=\"lbi\" alt=\"\"><vide
                "<p id=\"lbc\"></p></div></div><script>"
                "const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbv=document.getElementById('lbv'),"
                "lbc=document.getElementById('lbc');"
-               "function lbClose(){lb.style.display='none';lbv.pause();lbv.removeAttribute('src');lbv.load()}"
+               "function lbClose(){lb.classList.remove('on');lbv.pause();lbv.removeAttribute('src');lbv.load()}"
                "document.querySelectorAll('.shots a').forEach(a=>a.onclick=ev=>{ev.preventDefault();const v=a.dataset.video;"
                "lbi.style.display=v?'none':'block';lbv.style.display=v?'block':'none';"
                "if(v){lbv.poster=a.querySelector('img').src;lbv.src=v}else{lbi.src=a.querySelector('img').src}"
-               "lbc.textContent=a.dataset.caption;lb.style.display='flex';if(v)lbv.play()});"
+               "lbc.textContent=a.dataset.caption;lb.classList.add('on');if(v)lbv.play()});"
                "lb.onclick=ev=>{if(ev.target!==lbv)lbClose()};"
-               "document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lb.style.display==='flex')lbClose()});"
+               "document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lb.classList.contains('on'))lbClose()});"
                "document.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const o=b.closest('.stage').classList.toggle('open');"
                f"b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'{LESS}':b.dataset.more}})"
                "</script>")
@@ -307,7 +309,7 @@ def site_sections(photos, team, pdf_name):
 <section id="usloviya" class="sec grey"><div class="wrap">{models_site()}</div></section>
 <section id="obekti" class="sec"><div class="wrap">{stages_site(photos, pdf_name)}</div></section>
 {SITE_SCRIPT}
-{footer_html("img/logo-white.png")}"""
+{footer_html("img/" + LOGO_WHITE)}"""
 
 
 def split_team(photos):
@@ -320,7 +322,7 @@ def build_portfolio_html(photos):
     hero_img = f'<img class="team" src="{data_uri(team)}" alt="Екипът">' if team else ""
     body = f"""<header class="cover"><div class="wrap"><div><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>
 <p>{e(C["about"])}</p><p><b>{"<br>".join(contact_lines())}</b></p></div>{hero_img}</div></header>
-{body_sections(gallery_html(work, data_uri), "data:image/png;base64," + base64.b64encode(logo_png("logo-white.png", 112)[0]).decode())}"""
+{body_sections(gallery_html(work, data_uri), "data:image/png;base64," + base64.b64encode(logo_png(LOGO_WHITE, 112)[0]).decode())}"""
     buf = io.BytesIO()
     square_logo(64).save(buf, "PNG", optimize=True)
     icon_tag = f'<link rel="icon" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}">'
@@ -359,7 +361,7 @@ def css_color(name):
 
 def square_logo(px, bg=None):
     """The colour logo centred on a px×px square (transparent, or on bg), for favicons and app icons."""
-    im = Image.open(IDENTITY / "logo.png").convert("RGBA")
+    im = Image.open(IDENTITY / LOGO).convert("RGBA")
     im = im.crop(im.getchannel("A").getbbox())
     pad = 0.12 if bg else 0.04
     im.thumbnail((round(px * (1 - 2 * pad)),) * 2, Image.LANCZOS)
@@ -396,7 +398,7 @@ def json_ld(url):
         "knowsAbout": [s["title"] for s in C["services"]],
     }
     if url:
-        data |= {"url": url, "logo": url + "img/logo.png", "image": url + "img/og.jpg"}
+        data |= {"url": url, "logo": url + "img/" + LOGO, "image": url + "img/og.jpg"}
     return ('<script type="application/ld+json">'
             + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
 
@@ -438,8 +440,8 @@ def save_crawler_files(url):
 def build_site(photos, pdf_name):
     img = SITE / "img"
     img.mkdir(parents=True, exist_ok=True)
-    lw, lh = save_logo("logo.png", img / "logo.png", 80)          # nav: 40 px
-    hw, hh = save_logo("logo-white.png", img / "logo-white.png", 560)   # hero: 280 px
+    lw, lh = save_logo(LOGO, img / LOGO, 80)          # nav: 40 px
+    hw, hh = save_logo(LOGO_WHITE, img / LOGO_WHITE, 560)   # hero: 280 px
     for p in photos:
         (img / p["name"]).write_bytes(p["jpg"])
     by_id = {p["id"]: p for p in photos}
@@ -460,18 +462,63 @@ def build_site(photos, pdf_name):
     save_crawler_files(url)
     head = site_head(title, C["site"].get("description") or C["about"], url)
     desc = e(C["about"])
-    body = f"""<nav><div class="wrap"><b><img class="logo" src="img/logo.png" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
+    body = f"""<nav><div class="wrap"><b><img class="logo" src="img/{LOGO}" alt="" width="{lw // 2}" height="{lh // 2}">ВАСЕР <span>ГРУП</span></b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
 <a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
-<img class="hero-logo" src="img/logo-white.png" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
+<img class="hero-logo" src="img/{LOGO_WHITE}" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
 {site_sections(photos, by_id.get(C["site"].get("team")), pdf_name)}"""
     return page(title, body, head=head)
 
 
 # ---------------------------------------------------------------- print view → PDF
+# Same look as the website sections; A4 pages, sizes in pt (style.css, "print view").
+# Photo pages are paginated here, so these heights must match .doc .stage-hd / .doc .row in style.css.
+PRINT_CAP, PRINT_HEAD, PRINT_ROW = 736, 52, 310   # usable page height, stage header, one row of 2 photos
+SMALL_PX = 600                                    # photos below this native width are shown at native size, not cropped
+
+
+def print_stages(work):
+    """Photos grouped by section, sections in order of their first photo → [(n, name, photos)]."""
+    names = list(dict.fromkeys(p["section"] for p in work if p["section"]))
+    return [(n, name, [p for p in work if p["section"] == name]) for n, name in enumerate(names, 1)]
+
+
+def paginate(stages):
+    """Greedy fill: each page gets stage blocks (header + rows of 2) until PRINT_CAP. → [[(n, name, cont, photos)]]"""
+    pages, cur, used = [], [], 0
+    for n, name, ps in stages:
+        rows, cont = [ps[i:i + 2] for i in range(0, len(ps), 2)], False
+        while rows:
+            fit = int((PRINT_CAP - used - PRINT_HEAD) // PRINT_ROW)
+            if fit < 1:
+                pages.append(cur)
+                cur, used = [], 0
+                continue
+            take, rows = rows[:fit], rows[fit:]
+            cur.append((n, name, cont, [p for r in take for p in r]))
+            used += PRINT_HEAD + PRINT_ROW * len(take)
+            cont = True
+    return pages + [cur] if cur else pages
+
+
+def shot_html(p):
+    small = p["native"][0] < SMALL_PX
+    cls = "ph small" if small else "ph"
+    img = img_html(p, data_uri(p)) if small else f'<img src="{data_uri(p)}" alt="{e(p["caption"])}">'
+    cap = f'<figcaption>{e(p["caption"])}</figcaption>' if p["caption"] else ""
+    return f'<figure><div class="{cls}">{img}</div>{cap}</figure>'
+
+
+def print_sechead(key, title, sub=""):
+    sub = f'<p class="sub">{e(sub)}</p>' if sub else ""
+    return f'<div class="sechead"><div><p class="eyebrow">{e(SITE_LABELS[key])}</p><h2>{e(title)}</h2>{sub}</div></div>'
+
+
 def build_print_html(photos):
     team, work = split_team(photos)
+    by_id = {p["id"]: p for p in photos}
+    logo = "data:image/png;base64," + base64.b64encode(logo_png(LOGO_WHITE, 600)[0]).decode()
     pages = []
 
     def add(inner, cls="", footer=True):
@@ -481,31 +528,61 @@ def build_print_html(photos):
                 + f'</div><div>{n}</div></div>') if footer else ""
         pages.append(f'<div class="page {cls}">{inner}{foot}</div>')
 
-    team_html = ""
-    if team:
-        team_html = f'<div class="team center">{img_html(team, data_uri(team))}</div>'
-        if team["caption"]:
-            team_html += f'<div class="cap">{e(team["caption"])}</div>'
-    add(f'<div class="band"><h1>{e(C["name"])}</h1><div class="tag">{e(C["tagline"])}</div>'
-        f'<div class="label">ПОРТФОЛИО</div></div>{team_html}'
-        f'<div class="phone">{icon("phone")}{" &nbsp;·&nbsp; ".join(map(e, MAIN_PHONES))}'
-        f' &nbsp; &nbsp;{icon("pin")}{e(C["city"])}</div>', "p-cover")
-    add(f'<h2>За нас</h2><p class="about">{e(C["about"])}</p>'
-        f'<h2>Услуги</h2>{cards_html(C["services"])}'
-        f'<h2>Опит и възможности</h2>{facts_html()}{equipment_html()}'
-        f'<h2>Гъвкави условия за сътрудничество</h2>{cards_html(C["models"], "cards dark")}')
-    for i in range(0, len(work), 4):
-        figs = "".join(f'<figure><div class="center">{img_html(p, data_uri(p))}</div>{caption_html(p)}</figure>'
-                       for p in work[i:i + 4])
-        add(f'<h2>Изпълнени обекти</h2><div class="grid2">{figs}</div>')
+    # 1 · cover — the site hero: photo under the deep overlay, faded logo, highlighted tagline, call button
+    hero = by_id.get(C["site"]["hero"])
+    bg = f' style="--hero-img:url({data_uri(hero)})"' if hero else ""
+    other = contact_lines()[len(C["phones"]):]
+    pages.append(
+        f'<div class="page p-cover"{bg}><img class="cv-logo" src="{logo}" alt="">'
+        f'<div class="cv-brand"><img src="{logo}" alt="">{e(C["name"])}</div>'
+        f'<div class="cv-main"><p class="eyebrow">Портфолио</p>'
+        f'<h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1>'
+        f'<p class="lead">{e(C["site"]["services_intro"])}</p>'
+        f'<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}{e(C["phones"][0]["label"])}: '
+        f'{" · ".join(map(e, MAIN_PHONES))}</a></div>'
+        f'<div class="cv-foot">{"".join(div(x) for x in other)}</div></div>')
+
+    # 2 · about + services
+    add(f'<div class="sechead"><div><p class="eyebrow">За нас</p><h2>{e(C["short"])}</h2></div></div>'
+        f'<p class="about">{e(C["about"])}</p><div class="svc-wrap">{services_site()}</div>', "grey")
+
+    # 3 · experience: team photo, facts card, equipment
+    add(experience_site(team, data_uri))
+
+    # 4 · cooperation models + CTA, then the projects overview with page numbers
+    stages = print_stages(work)
+    ppages = paginate(stages)
+    first = len(pages) + 2                      # the photo pages start after this page
+    starts = {}
+    for i, pg in enumerate(ppages):
+        for n, name, cont, _ in pg:
+            starts.setdefault(n, first + i)
+    overview = "".join(
+        f'<li><span class="stage-n">{n}</span><b>{e(name)}</b><span class="cnt">{len(ps)} снимки</span>'
+        f'<span class="pg">стр. {starts[n]}</span></li>' for n, name, ps in stages)
+    add(models_site() + '<div class="ov">' + print_sechead("obekti", "Обекти", C["site"]["stages"]["intro"])
+        + f'<ol class="overview">{overview}</ol></div>', "grey")
+
+    # 5 … · photo pages: stage header (number, name, "Етап n от N") and photos two per row
+    for pg in ppages:
+        blocks = "".join(
+            f'<div class="stage"><div class="stage-hd"><span class="stage-n">{n}</span><h3>{e(name)}</h3>'
+            f'<span>Етап {n} от {len(stages)}{" · продължение" if cont else ""}</span></div>'
+            f'<div class="shots">{"".join(shot_html(p) for p in ps)}</div></div>'
+            for n, name, cont, ps in pg)
+        add(blocks)
+
+    # last · contact — like the site footer
     phones = "".join(
-        div(div(icon("phone") + e(g["label"]), "plabel")
-            + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>', "phone") for n in g["numbers"]), "pgroup")
-        for g in C["phones"])
-    other = contact_lines()[len(C["phones"]):]   # e-mail, address, Facebook — with icons and links
-    add(f'<div class="cta">{e(C["cta"])}</div><div class="big">{e(C["name"])}</div>{phones}'
-        f'<div class="rest">' + "".join(f'<div class="small">{x}</div>' for x in other) + '</div>',
-        "end center", footer=False)
+        div(div(e(g["label"]), "plabel") + "".join(div(f'<a href="tel:{tel(n)}">{e(n)}</a>', "phone") for n in g["numbers"]),
+            "pgroup") for g in C["phones"])
+    pages.append(
+        f'<div class="page p-end"><img class="cv-logo" src="{logo}" alt="">'
+        f'<div class="end-main"><img class="end-logo" src="{logo}" alt=""><div class="big">{e(C["name"])}</div>'
+        f'<p class="cta">{e(C["cta"])}</p>'
+        f'<div class="end-cols"><div><h4>Телефони</h4>{phones}</div>'
+        f'<div><h4>Контакти</h4>{"".join(div(x) for x in other)}</div></div></div>'
+        f'<div class="cv-foot">© {datetime.date.today().year} {e(C["name"])}</div></div>')
     return page(f'{C["name"]} — портфолио', "\n".join(pages), "doc")
 
 

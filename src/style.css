@@ -24,6 +24,7 @@
   --rule-on-light:color-mix(in srgb,var(--text) 15%,transparent);
   --line-soft:color-mix(in srgb,var(--primary-deep) 15%,transparent);
   --chip-border:color-mix(in srgb,var(--primary-deep) 40%,transparent);
+  --cover-overlay:linear-gradient(180deg,color-mix(in srgb,var(--primary-deep) 45%,transparent),color-mix(in srgb,var(--primary-deep) 97%,transparent) 60%); /* PDF cover: photo shows at the top, text sits on solid deep */
   --hero-overlay:linear-gradient(90deg,color-mix(in srgb,var(--primary-deep) 95%,transparent) 40%,color-mix(in srgb,var(--primary-deep) 60%,transparent));
 }
 *{box-sizing:border-box}
@@ -193,61 +194,101 @@ nav .links a:hover{color:var(--primary-strong)}
   .stage{padding-left:28px} .stage-h{max-width:none} .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chips .chips-label{flex-basis:100%;margin:0;text-align:center} .hero-logo{position:static;height:140px;width:auto;align-self:flex-start;order:-1;margin-bottom:28px}
 }
-@media print{.box{display:none!important}}
+@media screen{.box.on{display:flex}}
 @media print{body:not(.doc) section{padding:24px 0;break-inside:avoid} .gallery figure{break-inside:avoid}}
 
-/* print view → PDF (A4 pages, sizes in pt) */
+/* print view → PDF: the website sections on A4 pages (sizes in pt).
+   build.py paginates the photo pages: keep .stage-hd (38 + 14) and one row (296 + 14) in step with PRINT_HEAD / PRINT_ROW. */
 @page{size:A4;margin:0}
-.doc{-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.35}
+.doc{-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.4}
 .doc .page{position:relative;width:210mm;height:297mm;overflow:hidden;padding:46pt 42pt 0;break-after:page}
 .doc .page:last-child{break-after:auto}
-.doc h2{font-size:20pt;line-height:1;color:var(--primary);margin:24pt 0 20pt}
-.doc h2:first-child{margin-top:0}
-.doc .cards+h2{margin-top:30pt}
-.doc h2::after{width:40pt;height:3.5pt;margin-top:3pt}
-.doc .foot{position:absolute;left:42pt;right:42pt;bottom:22pt;display:flex;justify-content:space-between;font-size:8.5pt;line-height:1;color:var(--text-muted)}
+.doc .foot{position:absolute;left:42pt;right:42pt;bottom:20pt;padding-top:8pt;border-top:1px solid var(--rule-on-light);display:flex;justify-content:space-between;font-size:8pt;line-height:1;color:var(--text-muted)}
 .doc .foot span+span::before{content:"  ·  ";white-space:pre}
-.doc .center{display:flex;align-items:center;justify-content:center}
-.doc .center img{max-width:100%;max-height:100%}
-/* cover */
-.doc .p-cover{padding:0}
-.doc .band{height:250pt;background:var(--primary-deep);color:var(--on-primary);padding:90pt 42pt 0;position:relative}
-.doc .band h1{font-size:38pt;line-height:1}
-.doc .band .tag{font-size:15pt;font-weight:700;margin:12pt 0 0;line-height:1.35}
-.doc .band .label{position:absolute;left:42pt;top:205pt;font-size:11pt}
-.doc .p-cover .team{position:absolute;left:42pt;right:42pt;top:280pt;height:442pt}
-.doc .p-cover .cap{position:absolute;left:0;right:0;bottom:101pt;text-align:center;font-size:9pt;color:var(--text-muted)}
-.doc .p-cover .phone{position:absolute;left:0;right:0;bottom:58pt;text-align:center;font-size:14pt;font-weight:700;color:var(--primary)}
-/* about / services / experience / terms */
-.doc .about{font-size:12.5pt;margin:0}
-.doc .cards{grid-template-columns:1fr 1fr;gap:12pt 14pt}
-.doc .card{height:76pt;background:var(--surface);box-shadow:none;padding:12pt 10pt 0 14pt}
-.doc .card h3{font-size:12.5pt;line-height:1.35;margin-bottom:2pt}
-.doc .card p{font-size:10.5pt;line-height:1.35}
-.doc .facts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:0 14pt;margin:4pt 0 26pt}
-.doc .fact b{font-size:36pt;margin-bottom:4pt}
-.doc .fact span{display:block;font-size:10.5pt;line-height:1.35}
-.doc ul.ticks li{font-size:12pt;padding-left:18pt;margin:0 0 6pt}
-.doc ul.ticks li::before{content:"";width:7pt;height:7pt;background:var(--primary);top:.45em}
-.doc .dark .card{height:86pt;background:var(--primary-deep);border:0;padding:14pt 14pt 0}
-.doc .dark .card h3{color:var(--accent);font-size:13pt}
-.doc .dark .card p{color:var(--on-primary)}
-/* photo pages, 2x2 */
-.doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20pt 16pt;margin-top:-10pt}
-.doc .grid2 figure{height:345pt}
-.doc .grid2 .center{height:305pt}
-.doc .grid2 figcaption{padding-top:5pt;font-size:9.5pt;line-height:1.3}
-.doc .grid2 small{font-size:7.5pt;font-weight:700;letter-spacing:0;margin-bottom:1pt}
+.doc .sechead{margin-bottom:20pt;gap:10pt 20pt}
+.doc .sechead h2{font-size:26pt}
+.doc .eyebrow{font-size:8.5pt;margin-bottom:6pt}
+.doc .sechead .aside{max-width:230pt;font-size:10.5pt}
+.doc .sechead .sub{margin-top:8pt;font-size:11pt;max-width:none}
+.doc .ic{stroke-width:2}
+/* cover and contact: deep ground, faded logo */
+.doc .p-cover,.doc .p-end{padding:0;color:var(--on-primary);background:var(--primary-deep)}
+.doc .p-cover{background:var(--cover-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep)}
+.doc .cv-logo{position:absolute;right:-70pt;top:70pt;height:520pt;opacity:.16}
+.doc .cv-brand{position:absolute;left:42pt;top:42pt;display:flex;align-items:center;gap:10pt;font-size:13pt;font-weight:700;letter-spacing:.02em}
+.doc .cv-brand img{height:36pt}
+.doc .cv-main{position:absolute;left:42pt;right:42pt;bottom:118pt}
+.doc .p-cover .eyebrow{color:var(--accent);font-size:10pt;letter-spacing:.14em;margin-bottom:12pt}
+.doc .p-cover h1{font-size:32pt;line-height:1.15;max-width:470pt}
+.doc .p-cover .hl{color:var(--accent)}
+.doc .lead{font-size:12.5pt;max-width:390pt;margin:16pt 0 22pt;opacity:.92}
+.doc .p-cover .btn{display:inline-flex;align-items:center;gap:8pt;margin:0;padding:11pt 18pt;font-size:12pt;background:var(--accent);color:var(--on-accent);border-radius:var(--radius)}
+.doc .p-cover .btn .ic{margin:0;color:inherit}
+.doc .cv-foot{position:absolute;left:42pt;right:42pt;bottom:40pt;padding-top:14pt;border-top:1px solid var(--rule-on-dark);display:flex;flex-wrap:wrap;gap:6pt 22pt;font-size:9.5pt;opacity:.9}
+.doc .cv-foot>div{display:flex;align-items:flex-start}
+.doc .p-cover a,.doc .p-end a{color:var(--on-primary);text-decoration:none}
+.doc .p-cover .ic,.doc .p-end .ic{color:var(--accent);margin-top:.15em}
+/* about + services */
+.doc .about{font-size:13.5pt;line-height:1.5;margin:0 0 34pt;max-width:470pt}
+.doc .svc-wrap .sechead{margin-bottom:16pt}
+.doc .svcs{grid-template-columns:1fr 1fr;gap:10pt}
+.doc .svc{min-height:170pt;padding:22pt 20pt 22pt;gap:10pt;border-radius:var(--radius)}
+.doc .svc-ic{width:36pt;height:36pt;border-radius:var(--radius)}
+.doc .svc-ic .ic{width:18pt;height:18pt}
+.doc .svc-n{font-size:10pt}
+.doc .svc h3{font-size:14pt;margin-top:4pt}
+.doc .svc p{font-size:10.5pt}
+/* experience */
+.doc .exp{--lift:46pt;--inset:22pt}
+.doc .crew img{height:390pt;border-radius:var(--radius)}
+.doc .cutout{font-size:9.5pt;padding:7pt 12pt}
+.doc .stats{box-shadow:none}
+.doc .stat{padding:18pt 16pt 20pt}
+.doc .stat b{font-size:38pt}
+.doc .stat span{font-size:10pt;margin-top:8pt;line-height:1.35}
+.doc .chips{margin-top:26pt;gap:8pt}
+.doc .chips span{font-size:10.5pt;padding:6pt 12pt;border-radius:var(--radius)}
+.doc .chips .chips-label{font-size:8.5pt;margin-right:6pt}
+/* cooperation models + CTA + projects overview */
+.doc .models{grid-template-columns:1fr 1fr;gap:12pt}
+.doc .model{padding:20pt 20pt 18pt;gap:14pt;border-radius:var(--radius)}
+.doc .model h3{font-size:16pt;margin-bottom:4pt}
+.doc .model p{font-size:10.5pt}
+.doc .model dt{font-size:9.5pt;padding:7pt 16pt 7pt 0}
+.doc .model dd{font-size:10.5pt;padding:7pt 0}
+.doc .ctabar{margin-top:14pt;padding:14pt 18pt;gap:12pt;background:var(--bg);border-radius:var(--radius)}
+.doc .ctabar p{font-size:11.5pt;max-width:300pt}
+.doc .ctabar .btn{padding:9pt 14pt;font-size:11pt;border-radius:var(--radius)}
+.doc .ov{margin-top:36pt}
+.doc .ov .sechead{margin-bottom:10pt}
+.doc .overview{list-style:none;margin:0;padding:0}
+.doc .overview li{display:flex;align-items:center;gap:12pt;padding:7pt 0;border-bottom:1px solid var(--rule-on-light);font-size:11.5pt}
+.doc .overview b{flex:1}
+.doc .overview .cnt{font-size:9.5pt;color:var(--text-muted)}
+.doc .overview .pg{width:44pt;text-align:right;font-size:9.5pt;font-weight:700;color:var(--primary)}
+.doc .stage-n{position:static;flex:none;width:24pt;height:24pt;margin:0;font-size:10pt}
+/* photo pages */
+.doc .stage{display:block;margin:0 0 14pt;padding:0;border:0}
+.doc .stage-hd{height:38pt;margin-bottom:14pt;display:flex;align-items:center;gap:12pt;border-bottom:1px solid var(--line-soft)}
+.doc .stage-hd .stage-n{width:28pt;height:28pt;font-size:11pt}
+.doc .stage-hd h3{font-size:15pt;flex:1}
+.doc .stage-hd span:last-child{font-size:9.5pt;color:var(--text-muted)}
+.doc .shots{grid-template-columns:1fr 1fr;gap:14pt}
+.doc .shots figure{height:296pt}
+.doc .ph{height:268pt;border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.doc .ph>img{width:100%;height:100%;object-fit:cover;display:block}
+.doc .ph.small{display:flex;align-items:center;justify-content:center}
+.doc .ph.small>img{width:auto;height:auto}
+.doc .shots figcaption{padding-top:6pt;font-size:9pt;line-height:1.3;max-height:28pt;overflow:hidden}
 /* contact */
-.doc .end{background:var(--primary-deep);color:var(--on-primary);flex-direction:column;text-align:center;padding:0}
-.doc .end .cta{font-size:14pt}
-.doc .end .big{font-size:34pt;font-weight:700;margin:24pt 0 22pt;line-height:1}
-.doc .end .phone{font-size:26pt;font-weight:700;color:var(--accent);line-height:1}
-.doc .end .pgroup+.pgroup{margin-top:20pt}
-.doc .end .plabel{font-size:11pt;margin-bottom:6pt}
-.doc .end .phone+.phone{margin-top:8pt}
-.doc .end a{color:inherit;text-decoration:none}
-.doc .end .ic{color:var(--accent)}
-.doc .p-cover .ic{color:var(--primary)}
-.doc .end .rest{margin-top:30pt}
-.doc .end .small{font-size:13pt;margin-top:8pt}
+.doc .p-end .cv-logo{top:auto;bottom:70pt;height:440pt;opacity:.08}
+.doc .end-main{position:absolute;left:42pt;right:42pt;top:150pt}
+.doc .end-logo{height:84pt;display:block}
+.doc .p-end .big{font-size:30pt;font-weight:700;margin:22pt 0 8pt;line-height:1.1}
+.doc .p-end .cta{font-size:13pt;margin:0;opacity:.9;max-width:380pt}
+.doc .end-cols{display:grid;grid-template-columns:1fr 1.25fr;gap:30pt;margin-top:48pt;padding-top:24pt;border-top:1px solid var(--rule-on-dark)}
+.doc .end-cols h4{margin:0 0 14pt;font-size:9.5pt;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.doc .plabel{font-size:10pt;opacity:.75;margin-bottom:4pt}
+.doc .pgroup+.pgroup{margin-top:16pt}
+.doc .p-end .phone{font-size:18pt;font-weight:700;line-height:1.3}
+.doc .end-cols>div:last-child>div{display:flex;align-items:flex-start;font-size:11.5pt;margin-bottom:10pt}
