@@ -199,7 +199,7 @@ nav .links a:hover{color:var(--primary-strong)}
 @media print{body:not(.doc) section{padding:24px 0;break-inside:avoid} .gallery figure{break-inside:avoid}}
 
 /* print view → PDF: the website sections on A4 pages (sizes in pt).
-   build.py paginates the photo pages: keep .stage-hd (38 + 14) and one row (296 + 14) in step with PRINT_HEAD / PRINT_ROW. */
+   build.py lays out and paginates the photo pages: keep .stage-hd, .stage margin, .jrow gaps and figcaption height in step with the PRINT_* constants. */
 @page{size:A4;margin:0}
 .doc{-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.4}
 .doc .page{position:relative;width:210mm;height:297mm;overflow:hidden;padding:46pt 42pt 0;break-after:page}
@@ -234,7 +234,7 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .p-end{padding:0;color:var(--on-primary);background:var(--primary-deep)}
 .doc .p-end a{color:var(--on-primary);text-decoration:none}
 .doc .p-end .ic{color:var(--accent);margin-top:.15em}
-.doc .cv-logo{position:absolute;left:150pt;bottom:30pt;height:400pt;opacity:.07}
+.doc .cv-logo{position:absolute;left:300pt;bottom:90pt;height:220pt;opacity:.07}
 .doc .end-band{position:relative;height:330pt;padding:0 42pt;background:var(--end-overlay),var(--hero-img,none) center/cover;background-color:var(--primary-deep)}
 .doc .end-brand{position:absolute;left:42pt;top:40pt;display:flex;align-items:center;gap:10pt;font-size:12pt;font-weight:700;letter-spacing:.02em}
 .doc .end-brand img{height:34pt}
@@ -242,8 +242,6 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .end-head .eyebrow{color:var(--accent);font-size:10pt;letter-spacing:.14em;margin-bottom:10pt}
 .doc .end-head h2{font-size:26pt;line-height:1.2;max-width:420pt;margin:0}
 .doc .end-head h2::after{width:40pt;height:3pt;margin-top:14pt}
-.doc .p-end .btn{display:inline-flex;align-items:center;gap:8pt;margin:18pt 0 0;padding:11pt 18pt;font-size:12pt;background:var(--accent);color:var(--on-accent);border-radius:var(--radius)}
-.doc .p-end .btn .ic{margin:0;color:inherit}
 .doc .end-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin:30pt 42pt 0}
 .doc .end-phones,.doc .end-info{display:grid;gap:12pt;align-content:start}
 .doc .ecard{padding:16pt 18pt;background:var(--card-on-dark);border:1px solid var(--rule-on-dark);border-radius:var(--radius)}
@@ -285,10 +283,10 @@ nav .links a:hover{color:var(--primary-strong)}
 .doc .stage-hd .stage-n{width:28pt;height:28pt;font-size:11pt}
 .doc .stage-hd h3{font-size:15pt;flex:1}
 .doc .stage-hd span:last-child{font-size:9.5pt;color:var(--text-muted)}
-.doc .shots{grid-template-columns:1fr 1fr;gap:14pt}
-.doc .shots figure{height:296pt}
-.doc .ph{height:268pt;border-radius:var(--radius);overflow:hidden;background:var(--surface)}
-.doc .ph>img{width:100%;height:100%;object-fit:cover;display:block}
+.doc .jrow{display:flex;justify-content:center;gap:8pt;margin-bottom:10pt}
+.doc .jrow figure{flex:none;margin:0}
+.doc .ph{border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.doc .ph>img{width:100%;height:100%;object-fit:contain;display:block}
 .doc .ph.small{display:flex;align-items:center;justify-content:center}
 .doc .ph.small>img{width:auto;height:auto}
-.doc .shots figcaption{padding-top:6pt;font-size:9pt;line-height:1.3;max-height:28pt;overflow:hidden}
+.doc .jrow figcaption{height:26pt;padding-top:5pt;font-size:8.5pt;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

@@ -490,9 +490,13 @@ def build_site(photos, pdf_name):
 
 # ---------------------------------------------------------------- print view → PDF
 # Same look as the website sections; A4 pages, sizes in pt (style.css, "print view").
-# Photo pages are paginated here, so these heights must match .doc .stage-hd / .doc .row in style.css.
-PRINT_CAP, PRINT_HEAD, PRINT_ROW = 736, 52, 310   # usable page height, stage header, one row of 2 photos
-SMALL_PX = 600                                    # photos below this native width are shown at native size, not cropped
+# Photo pages: justified rows, nothing cropped. Each row has one height and fills the text width,
+# every photo keeps its own aspect ratio. These sizes must match .doc .stage-hd / .doc .jrow in style.css.
+PRINT_W, PRINT_GAP = 511, 8               # text width (A4 minus 2 × 42 pt), gap between photos in a row
+PRINT_CAP, PRINT_HEAD = 736, 66           # usable page height; stage header 38 + 14 + stage margin 14
+PRINT_CAPTION, PRINT_ROW_GAP = 26, 10     # caption box under each row, space between rows
+PRINT_ROW_MIN, PRINT_ROW_MAX = 185, 420  # row height range tried when filling a page (smaller = more photos per row)
+SMALL_PX = 600                            # photos below this native width are never shown larger than native size
 
 
 def print_stages(work):
@@ -501,30 +505,75 @@ def print_stages(work):
     return [(n, name, [p for p in work if p["section"] == name]) for n, name in enumerate(names, 1)]
 
 
+def aspect(p):
+    w, h = p["native"]
+    return w / h
+
+
+def justify(ps, target):
+    """Rows of photos → [(photos, height)]. A row grows until its full-width height drops to target;
+    of the two candidate breaks the one closer to the target wins. The last row is not stretched past target."""
+    def height(row):
+        return (PRINT_W - PRINT_GAP * (len(row) - 1)) / sum(aspect(p) for p in row)
+
+    rows, cur = [], []
+    for p in ps:
+        if cur and height(cur + [p]) <= target:
+            before, after = height(cur), height(cur + [p])
+            if before - target < target - after:
+                rows.append((cur, before))
+                cur = [p]
+            else:
+                rows.append((cur + [p], after))
+                cur = []
+        else:
+            cur.append(p)
+    if cur:
+        rows.append((cur, min(height(cur), target)))
+    return rows
+
+
+def page_layout(items, target):
+    """items: [(n, name, first_of_stage, photo)] on one page → (height used, [(n, name, cont, rows)])."""
+    blocks = []
+    for n, name, first, p in items:
+        if not blocks or blocks[-1][0] != n:
+            blocks.append((n, name, not first, []))
+        blocks[-1][3].append(p)
+    blocks = [(n, name, cont, justify(ps, target)) for n, name, cont, ps in blocks]
+    used = sum(PRINT_HEAD + sum(h + PRINT_CAPTION + PRINT_ROW_GAP for _, h in rows) for *_, rows in blocks)
+    return used, blocks
+
+
 def paginate(stages):
-    """Greedy fill: each page gets stage blocks (header + rows of 2) until PRINT_CAP. → [[(n, name, cont, photos)]]"""
-    pages, cur, used = [], [], 0
-    for n, name, ps in stages:
-        rows, cont = [ps[i:i + 2] for i in range(0, len(ps), 2)], False
-        while rows:
-            fit = int((PRINT_CAP - used - PRINT_HEAD) // PRINT_ROW)
-            if fit < 1:
-                pages.append(cur)
-                cur, used = [], 0
-                continue
-            take, rows = rows[:fit], rows[fit:]
-            cur.append((n, name, cont, [p for r in take for p in r]))
-            used += PRINT_HEAD + PRINT_ROW * len(take)
-            cont = True
-    return pages + [cur] if cur else pages
+    """Each page takes as many of the next photos as fit at some row height in PRINT_ROW_MIN…MAX,
+    then uses the row height that fills the page best. → [[(n, name, cont, rows)]]"""
+    seq = [(n, name, i == 0, p) for n, name, ps in stages for i, p in enumerate(ps)]
+    pages, pos = [], 0
+    while pos < len(seq):
+        take, best = 1, page_layout(seq[pos:pos + 1], PRINT_ROW_MIN)   # one photo always goes, even if too tall
+        for k in range(1, len(seq) - pos + 1):
+            fits = [f for t in range(PRINT_ROW_MIN, PRINT_ROW_MAX + 1, 5)
+                    if (f := page_layout(seq[pos:pos + k], t))[0] <= PRINT_CAP]
+            if not fits:
+                break
+            take, best = k, max(fits, key=lambda f: f[0])
+        pages.append(best[1])
+        pos += take
+    return pages
 
 
-def shot_html(p):
+def shot_html(p, h):
+    w = aspect(p) * h
     small = p["native"][0] < SMALL_PX
-    cls = "ph small" if small else "ph"
     img = img_html(p, data_uri(p)) if small else f'<img src="{data_uri(p)}" alt="{e(p["caption"])}">'
     cap = f'<figcaption>{e(p["caption"])}</figcaption>' if p["caption"] else ""
-    return f'<figure><div class="{cls}">{img}</div>{cap}</figure>'
+    return (f'<figure style="width:{w:.2f}pt"><div class="ph{" small" if small else ""}" style="height:{h:.2f}pt">{img}</div>'
+            f'{cap}</figure>')
+
+
+def rows_html(rows):
+    return "".join(f'<div class="jrow">{"".join(shot_html(p, h) for p in ps)}</div>' for ps, h in rows)
 
 
 def build_print_html(photos):
@@ -558,13 +607,13 @@ def build_print_html(photos):
     stages = print_stages(work)
     ppages = paginate(stages)
 
-    # 3 … · photo pages: stage header (number, name, "Етап n от N") and photos two per row
+    # 3 … · photo pages: stage header (number, name, "Етап n от N") and justified rows of uncropped photos
     for pg in ppages:
         blocks = "".join(
             f'<div class="stage"><div class="stage-hd"><span class="stage-n">{n}</span><h3>{e(name)}</h3>'
             f'<span>Етап {n} от {len(stages)}{" · продължение" if cont else ""}</span></div>'
-            f'<div class="shots">{"".join(shot_html(p) for p in ps)}</div></div>'
-            for n, name, cont, ps in pg)
+            f'{rows_html(rows)}</div>'
+            for n, name, cont, rows in pg)
         add(blocks)
 
     # last · contact — photo band with the CTA and call button, phone and contact cards, faded logo
@@ -578,8 +627,7 @@ def build_print_html(photos):
     pages.append(
         f'<div class="page p-end"><img class="cv-logo" src="{logo}" alt="">'
         f'<div class="end-band"{ebg}><div class="end-brand"><img src="{logo}" alt="">{e(C["name"])}</div>'
-        f'<div class="end-head"><p class="eyebrow">Контакти</p><h2>{e(C["cta"])}</h2>'
-        f'<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div></div>'
+        f'<div class="end-head"><p class="eyebrow">Контакти</p><h2>{e(C["cta"])}</h2></div></div>'
         f'<div class="end-grid"><div class="end-phones">{phones}</div><div class="end-info">{infos}</div></div>'
         f'<div class="cv-foot"><span>© {datetime.date.today().year} {e(C["name"])}</span>'
         f'<span>{e(C["tagline"])}</span></div></div>')
