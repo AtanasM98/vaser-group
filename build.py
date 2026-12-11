@@ -111,6 +111,11 @@ def tel(number):
     return "+359" + "".join(ch for ch in number if ch.isdigit())[1:]
 
 
+def intl(number):
+    """'0878 555 620' → '+359 878 555 620' (shown on the hero call buttons)."""
+    return "+359 " + number.strip().removeprefix("0")
+
+
 def phone_group(g):
     links = " · ".join(f'<a href="tel:{tel(n)}">{e(n)}</a>' for n in g["numbers"])
     return f'{e(g["label"])}: {links}'
@@ -482,7 +487,7 @@ def build_site(photos, pdf_name):
     body = f"""<nav><div class="wrap"><b><img class="logo" src="img/{LOGO}" alt="" width="{lw // 2}" height="{lh // 2}">{brand_html()}</b><div class="links">
 <a href="#uslugi">Услуги</a><a href="#opit">Опит</a><a href="#obekti">Обекти</a><a href="#kontakt">Контакт</a></div></div></nav>
 <header class="hero"{hero_style}><div class="wrap"><div><h1>{highlight(C["tagline"], C["site"].get("hero_highlight", []))}</h1><p>{desc}</p>
-<a class="btn" href="tel:{tel(MAIN_PHONES[0])}">{icon("phone")}Обадете се: {e(MAIN_PHONES[0])}</a></div>
+<div class="hero-btns">{"".join(f'<a class="btn" href="tel:{tel(n)}">{icon("phone")}Обадете се: {e(intl(n))}</a>' for n in MAIN_PHONES)}</div></div>
 <img class="hero-logo" src="img/{LOGO_WHITE}" alt="{e(C["name"])}" width="{hw // 2}" height="{hh // 2}"></div></header>
 {site_sections(photos, by_id.get(C["site"].get("team")), pdf_name)}"""
     return page(title, body, head=head)
